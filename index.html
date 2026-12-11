@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cuaderno de Comités</title>
+<meta name="theme-color" content="#14213d"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--navy:#14213d;--n2:#22335b;--teal:#12877a;--tb:#e3f3f1;--amb:#e8a02f;--ab:#fdf1db;--ink:#1d2433;--mut:#667086;--line:#dde2ea;--red:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:#f1f4f8;color:var(--ink);padding-bottom:90px}
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top)}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 14px 6px}
+h1{font:600 19px Georgia,serif;margin:0;flex:1;min-width:150px}
+#q{flex:2;min-width:170px;padding:9px 12px;border-radius:8px;border:0;font:inherit}
+nav{display:flex;overflow-x:auto;padding:0 8px;background:var(--n2)}
+nav button{background:none;border:0;color:#b9c4dd;padding:10px 14px;font:inherit;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent}
+nav button.on{color:#fff;border-color:var(--amb)}
+main{max-width:920px;margin:0 auto;padding:6px 14px}
+h2{font:600 17px Georgia,serif;margin:22px 0 8px;color:var(--navy)}
+h2.day{font-size:15px;color:var(--teal);border-bottom:1px solid var(--line);padding-bottom:3px}
+code{font:12px ui-monospace,Menlo,Consolas,monospace;background:#e8ecf3;padding:1px 5px;border-radius:4px}
+.card{background:#fff;border:1px solid var(--line);border-left:5px solid var(--c,#aab);border-radius:10px;padding:10px 14px;margin:8px 0;cursor:pointer;position:relative}
+.card:hover{box-shadow:0 2px 10px #14213d1a}
+.card h3{margin:2px 0;font-size:16px}.card p{margin:2px 0;color:var(--mut);font-size:14px}
+.card.done h3{text-decoration:line-through;color:var(--mut)}
+.meta{font-size:12.5px;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{background:color-mix(in srgb,var(--c,#667) 16%,#fff);color:var(--ink);border:1px solid var(--c,#667);border-radius:20px;padding:0 9px;font-size:12px}
+.tag{color:var(--teal)}.rel{color:var(--n2);font-weight:600}
+.cf{background:var(--ab);color:#8a5a00;border-radius:6px;padding:0 7px;font-weight:600}
+.warn{background:var(--ab);border:1px solid var(--amb);border-radius:8px;padding:8px 12px;margin:10px 0}
+.empty{color:var(--mut);font-style:italic}
+.qn{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 14px 14px;margin-top:12px}
+.ruled{width:100%;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:15px/28px Georgia,serif;background:repeating-linear-gradient(#fff,#fff 27px,#dbe6f1 28px);resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+select,input,textarea{font:inherit}select,input:not([type=checkbox]){padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font:600 14px inherit}
+.btn.alt{background:#fff;color:var(--n2);border:1px solid var(--n2)}.btn.red{background:var(--red)}
+.bar{height:8px;background:#e5eaf1;border-radius:6px;margin:6px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
+.ck{width:20px;height:20px;accent-color:var(--teal);float:right;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 12px}
+.log{padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}
+#fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--amb);color:var(--navy);font-size:32px;cursor:pointer;box-shadow:0 4px 14px #0004;z-index:6}
+#fm{position:fixed;right:18px;bottom:calc(88px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;z-index:6}
+#fm[hidden],#toast[hidden]{display:none}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:9px 18px;border-radius:20px;z-index:9}
+dialog{border:0;border-radius:14px;width:min(760px,96vw);max-height:92vh;padding:18px;box-shadow:0 10px 40px #0006}
+dialog::backdrop{background:#14213d99}
+label{display:block;font-size:13px;color:var(--mut);margin-top:10px}
+dialog input:not([type=checkbox]),dialog select,dialog textarea{width:100%}
+.rl{display:flex;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin:4px 0;cursor:pointer;background:#fafbfd}
+.body{white-space:pre-wrap;font:16px/1.6 Georgia,serif;background:#fffdf7;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+:focus-visible{outline:3px solid var(--amb);outline-offset:1px}
+.vs{margin:4px 0;padding:4px 8px;border-radius:6px;cursor:pointer;font:16px/1.6 Georgia,serif}.vs.on{background:var(--ab);outline:1px solid var(--amb)}.vs sup{color:var(--teal);font-weight:700}
+.bv{background:#fffdf7;border:1px solid var(--line);border-radius:8px;padding:6px;margin:8px 0;max-height:320px;overflow:auto}.bb select{max-width:48%}.bb{background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:4px 12px 10px;margin:8px 0}
+details{margin:12px 0}summary{cursor:pointer}
+.mic{padding:3px 10px!important;font-size:12px!important;margin-left:6px}.rec{background:var(--red)!important;color:#fff!important}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:8px 0}.wd{text-align:center;font-size:12px;color:var(--mut);font-weight:700}
+.dc{min-height:62px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px 5px;cursor:pointer;overflow:hidden}.dc b{font-size:13px}.dc.today{border-color:var(--amb);box-shadow:inset 0 0 0 1px var(--amb)}.dc.sel{background:var(--tb);border-color:var(--teal)}
+.dots i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:1px}.dots i.tk{border-radius:2px}.dots i.cx{outline:2px solid var(--red)}.dots small{font-size:10px;color:var(--mut)}
+#pm{position:fixed;inset:0;z-index:20;background:#111;color:#f4f1e8;display:flex;flex-direction:column}#pm.light{background:#fffdf7;color:#111}
+.pmh{display:flex;gap:6px;overflow-x:auto;padding:8px;padding-top:calc(8px + env(safe-area-inset-top));background:#00000040;flex:none}.pmh .btn{white-space:nowrap;padding:7px 12px}
+.pmb{flex:1;overflow-y:auto;padding:16px 22px;font-family:Georgia,serif;line-height:1.55;text-align:left}.pmq{color:#e8a02f;font-style:italic}#pm.light .pmq{color:#8a5a00}
+.pmf{display:flex;gap:8px;flex-wrap:wrap;padding:8px 10px calc(8px + env(safe-area-inset-bottom));align-items:center;justify-content:space-between;background:#00000040;flex:none}#pm input{padding:5px;border-radius:6px;border:1px solid #888}
+.tb{position:sticky;top:-18px;z-index:3;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;display:flex;flex-wrap:wrap;gap:4px 8px;margin:10px 0}.tb .g{display:inline-flex;gap:3px;align-items:center;font-size:12px;color:var(--mut)}
+.tb button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 8px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}.tb .sw{width:22px;height:22px;padding:0;border-radius:50%}
+.lb{margin-top:10px}.sh{font-size:13px;color:var(--mut);margin-bottom:3px}
+.rte{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fffdf7;font:16px/1.6 Georgia,serif;outline:none;overflow-wrap:anywhere}.rte:focus{border-color:var(--teal);box-shadow:0 0 0 2px #12877a33}.rte:empty:before{content:attr(data-ph);color:#9aa}
+.rt p,.rte p{margin:0 0 .6em}.rt h3,.rte h3{font:700 18px Georgia,serif;color:var(--navy);margin:.8em 0 .3em}.rt h4,.rte h4{font:italic 700 16px Georgia,serif;color:var(--n2);margin:.6em 0 .2em}
+.rt blockquote,.rte blockquote{margin:.6em 0;padding:.4em .8em;border-left:4px solid var(--teal);background:var(--tb);border-radius:0 8px 8px 0;font-style:italic}.rt hr,.rte hr{border:0;border-top:2px solid var(--amb);width:40%;margin:1em auto}.rt ul,.rt ol,.rte ul,.rte ol{margin:.3em 0 .6em 1.3em;padding:0}.body.rt{white-space:normal}
+#pm h3{font-size:1.15em;margin:.8em 0 .3em;color:#e8a02f}#pm.light h3{color:#14213d}#pm blockquote{margin:.6em 0;padding-left:.7em;border-left:4px solid #e8a02f;font-style:italic;color:#e8a02f}#pm.light blockquote{color:#8a5a00}#pm hr{border:0;border-top:2px solid #e8a02f;margin:1em 0}#pm ul,#pm ol{margin:0 0 .7em 1.3em;padding:0}#pm p{margin:0 0 .7em}#pm [style*=background]{color:#111}#pm:not(.light) [style*="color:"]:not([style*=background]){color:#ffd166!important}
+.rw{display:grid;grid-template-columns:1.4fr 1fr 110px auto;gap:6px;margin:4px 0;align-items:start}.rw.ac{grid-template-columns:2fr 1fr 150px auto}@media(max-width:560px){.rw,.rw.ac{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.dc{min-height:52px;padding:2px 3px}.dots i{width:8px;height:8px}}
+</style></head><body>
+<header><div class="top"><h1>Cuaderno de Comités</h1><button id="cs" class="btn alt" data-a="tab" data-id="mas" style="padding:4px 10px;font-size:12px">Solo local</button><input id="q" type="search" placeholder="Buscar en todo: apuntes, eventos, etiquetas…"></div>
+<nav id="nav"></nav></header>
+<main id="main"></main>
+<div id="fm" hidden></div><button id="fab" data-a="fab" aria-label="Crear">+</button>
+<div id="toast" hidden></div><dialog id="dlg"></dialog>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TD=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const fd=d=>d?new Date(d+'T12:00').toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'';
+const T={note:['N','Apunte'],event:['E','Evento'],project:['P','Proyecto'],task:['T','Tarea'],sermon:['S','Prédica'],acta:['A','Acta'],anec:['I','Anécdota']};
+const COL=['#12877a','#e8a02f','#22335b','#8e5ea2','#c0392b','#2e86c1','#6b8e23','#d35400','#16a085','#7f8c8d','#b9770e'];
+const IPUC=['Junta Local','Jóvenes','Dorcas','Escuela Dominical','Misiones','Alabanza','DECOM','Obra Social','Ujieres','DEFAM','Protemplo'];
+const TABS=[['inicio','Inicio'],['cuaderno','Cuaderno'],['proyectos','Proyectos'],['agenda','Agenda'],['predicas','Mis prédicas'],['banco','Anécdotas'],['actas','Actas'],['comites','Comités'],['mas','Respaldo y bitácora']];
+const K='cuaderno_comites_v1';let db;try{db=JSON.parse(localStorage.getItem(K))}catch(e){}
+db=db||{c:[],i:[],l:[],s:{note:0,event:0,project:0,task:0}};db.b=db.b||[];db.cfg=db.cfg||{};db.tp=db.tp||[];db.dl=db.dl||[];
+const S={tab:'inicio',com:'',q:'',cv:'',past:false,cur:'',mes:false,cy:new Date().getFullYear(),cm:new Date().getMonth(),sel:''},ED={};
+const get=id=>db.i.find(i=>i.id===id),cm=id=>db.c.find(c=>c.id===id);
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){toast('No se pudo guardar. Descarga un respaldo.')}csched()};
+const log=(a,it)=>{db.l.unshift({t:Date.now(),a,id:it.id,n:it.title});db.l=db.l.slice(0,400)};
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)}
+function put(it){const n=!it.id;if(n){it.id=T[it.type][0]+'-'+String(db.s[it.type]=(db.s[it.type]||0)+1).padStart(3,'0');it.created=Date.now()}it.updated=Date.now();const k=db.i.findIndex(x=>x.id===it.id);k<0?db.i.push(it):db.i[k]=it;log(n?'Creó':'Editó',it);save();return it}
+const mentions=(a,b)=>{const t=(b.title||'').toLowerCase();return t.length>=4&&((a.title||'')+' '+(a.body||'')).toLowerCase().includes(t)};
+function rel(it){const o=new Map();(it.links||[]).forEach(id=>get(id)&&o.set(id,'vinculado'));
+ db.i.forEach(x=>{if(x.id===it.id)return;
+  if((x.links||[]).includes(it.id))o.set(x.id,o.get(x.id)||'vinculado');
+  if(x.parent===it.id||it.parent===x.id)o.set(x.id,o.get(x.id)||'del proyecto');
+  if(!o.has(x.id)){if(mentions(it,x))o.set(x.id,'lo mencionas');else if(mentions(x,it))o.set(x.id,'te menciona');else if((it.tags||[]).some(t=>(x.tags||[]).includes(t)))o.set(x.id,'misma etiqueta')}});
+ return o}
+const cmp=(a,b)=>((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));
+function conflicts(){const m={};db.i.filter(i=>i.type==='event'&&i.date&&i.time).forEach(i=>(m[i.date+i.time]??=[]).push(i));return Object.values(m).filter(a=>a.length>1)}
+const cc=i=>{const c=cm(i.committee);return c?`<span class="chip" style="--c:${c.color}">${esc(c.name)}</span>`:''};
+function card(i,cf){const d=i.type==='event'?fd(i.date)+(i.time?' '+i.time:''):i.type==='task'?(i.date?'Vence '+fd(i.date):'Sin fecha'):fd(i.date),r=rel(i).size;
+ return `<article class="card ${i.done?'done':''}" style="--c:${cm(i.committee)?.color||'#aab'}" data-a="open" data-id="${i.id}">${i.type==='task'?`<input type="checkbox" class="ck" data-a="tgl" data-id="${i.id}" ${i.done?'checked':''} aria-label="Hecha">`:''}<div class="meta"><code>${i.id}</code><b>${T[i.type][1]}</b>${esc(d)}${i.type==='sermon'||i.type==='acta'?' - '+esc(i.status||''):''}${i.type==='sermon'&&(i.hist||[]).length?' - predicada '+i.hist.length+(i.hist.length>1?' veces':' vez'):''}${cf?'<span class="cf">Cruce de horario</span>':''}</div><h3>${esc(i.title)}</h3>${i.type==='anec'?`<p>${esc((i.tipo||'')+(i.fuente?' - '+i.fuente:'')+': '+(i.body||'').slice(0,120))}</p>`:i.type==='acta'?`<p>${esc((i.asunto||'')+((i.ac||[]).length?' ('+i.ac.length+' acuerdo(s))':''))}</p>`:i.type==='sermon'?`<p>${esc((i.cita?i.cita+'. ':'')+(i.tema||''))}</p>`:i.body?`<p>${esc(i.body.slice(0,140))}</p>`:''}<div class="meta">${cc(i)}${(i.tags||[]).map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}${r?`<span class="rel">${r} relacionado(s)</span>`:''}</div></article>`}
+const list=(a,e)=>a.length?a.map(i=>card(i)).join(''):`<p class="empty">${e||'Sin resultados.'}</p>`;
+const copt=s=>'<option value="">Sin comité</option>'+db.c.map(c=>`<option value="${c.id}" ${s===c.id?'selected':''}>${esc(c.name)}</option>`).join('');
+const bar=()=>`<div class="row"><select id="fc"><option value="">Todos los comités</option>${db.c.map(c=>`<option value="${c.id}" ${S.com===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>`;
+const filt=a=>S.com?a.filter(i=>i.committee===S.com):a;
+function pc(p){const ts=db.i.filter(t=>t.parent===p.id),d=ts.filter(t=>t.done).length,pct=ts.length?Math.round(d/ts.length*100):0;
+ return `<article class="card" style="--c:${cm(p.committee)?.color||'#aab'}" data-a="open" data-id="${p.id}"><div class="meta"><code>${p.id}</code><b>${esc(p.status)}</b>${fd(p.date)}${p.end?' hasta '+fd(p.end):''}</div><h3>${esc(p.title)}</h3><div class="bar"><i style="width:${pct}%"></i></div><div class="meta">${d} de ${ts.length} tareas ${cc(p)}</div></article>`}
+const V={
+inicio(){const t=TD(),up=db.i.filter(i=>(i.type==='event'||(i.type==='task'&&!i.done))&&i.date>=t).sort(cmp).slice(0,8),od=db.i.filter(i=>i.type==='task'&&!i.done&&i.date&&i.date<t).length,cf=conflicts().length;
+ return (db.c.length?'':`<div class="warn"><b>Empieza aquí:</b> crea tus comités en la pestaña <a href="#" data-a="tab" data-id="comites">Comités</a>. Luego todo lo que escribas quedará ligado a ellos.</div>`)+
+ `<section class="qn"><h2>Apunte rápido</h2><textarea id="qn" class="ruled" rows="3" placeholder="Escribe como en tu cuaderno. Si nombras un proyecto o evento ya creado, se relaciona solo."></textarea><div class="row"><select id="qnc">${copt(S.com)}</select><button class="btn alt mic" data-a="mic" data-id="qn">Dictar</button><button class="btn" data-a="qnsave">Guardar apunte</button></div></section>`+
+ (od?`<div class="warn">Tienes ${od} tarea(s) vencida(s).</div>`:'')+(cf?`<div class="warn">${cf} cruce(s) de horario en la agenda.</div>`:'')+
+ `<h2>Próximamente</h2>${list(up,'Nada agendado. Usa el botón + para crear un evento.')}<h2>Proyectos en curso</h2>${db.i.filter(i=>i.type==='project'&&i.status==='En curso').map(pc).join('')||'<p class="empty">Sin proyectos en curso.</p>'}<h2>Últimos apuntes</h2>${list(db.i.filter(i=>i.type==='note').sort((a,b)=>b.updated-a.updated).slice(0,5),'Aún no hay apuntes.')}`},
+cuaderno(){return bar()+list(filt(db.i.filter(i=>i.type==='note')).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.updated-a.updated),'No hay apuntes. Toca + para escribir el primero.')},
+proyectos(){const p=filt(db.i.filter(i=>i.type==='project'));return bar()+(p.map(pc).join('')||'<p class="empty">No hay proyectos. Toca + para crear uno.</p>')},
+agenda(){if(S.mes)return bar().replace('</div>',agtog()+'</div>')+mesView();const t=TD(),a=filt(db.i.filter(i=>(i.type==='event'||i.type==='task')&&i.date)).filter(i=>S.past?i.date<t:i.date>=t).sort(cmp);if(S.past)a.reverse();
+ const cf=new Set(conflicts().flat().map(i=>i.id));let h='',l='';a.forEach(i=>{if(i.date!==l){h+=`<h2 class="day">${i.date===t?'Hoy: ':''}${fd(i.date)}</h2>`;l=i.date}h+=card(i,cf.has(i.id))});
+ return bar().replace('</div>',`${agtog()}<button class="btn alt" data-a="past">${S.past?'Ver próximos':'Ver pasados'}</button></div>`)+(h||'<p class="empty">Nada en la agenda para este filtro.</p>')},
+predicas(){const sm=db.i.filter(i=>i.type==='sermon').sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ return `<h2>Buscador bíblico</h2><p class="meta">Texto en Reina-Valera 1909 (necesita conexión). Si usas otra versión, pega el texto a mano.</p>${bibleBox(0)}<div class="row"><button class="btn" data-a="new" data-id="sermon">Nueva prédica</button></div><h2>Mis prédicas</h2>${list(sm,'Aún no tienes prédicas. Toca "Nueva prédica".')}<h2>Historial de predicaciones</h2><div class="row"><input id="hq" placeholder="Filtrar por sede, título o fecha" value="${esc(S.hq||'')}" style="flex:1;min-width:160px"><button class="btn alt" data-a="hpdf">Exportar historial PDF</button></div><div id="hl">${histList()}</div><h2>Biblioteca de citas</h2><input id="bl" placeholder="Filtrar citas guardadas" value="${esc(S.bl||'')}" style="width:100%"><div id="bib">${citeList()}</div>`},
+banco(){return `<div class="row"><select id="at"><option value="">Todos los tipos</option>${ATP.map(x=>`<option ${S.at===x?'selected':''}>${x}</option>`).join('')}</select><input id="aq" placeholder="Buscar por tema, etiqueta o texto" value="${esc(S.aq||'')}" style="flex:1;min-width:160px"><button class="btn" data-a="new" data-id="anec">Nueva anécdota</button></div><div id="al">${anecList()}</div>`},
+actas(){const a=filt(db.i.filter(i=>i.type==='acta')).sort((x,y)=>(y.date||'').localeCompare(x.date||''));return bar().replace('</div>','<button class="btn" data-a="new" data-id="acta">Nueva acta</button></div>')+list(a,'Aún no hay actas. Toca "Nueva acta".')},
+comites(){if(S.cv&&cm(S.cv))return cview(cm(S.cv));
+ return `<div class="row"><input id="nc" placeholder="Nombre del comité"><button class="btn" data-a="addcom">Agregar</button><button class="btn alt" data-a="ipuc">Cargar comités IPUC</button></div><div class="grid">${db.c.map(c=>{const n=t=>db.i.filter(i=>i.committee===c.id&&i.type===t).length;return `<article class="card" style="--c:${c.color}" data-a="cv" data-id="${c.id}"><h3>${esc(c.name)}</h3><div class="meta">${n('note')} apuntes, ${n('project')} proyectos, ${n('event')} eventos</div></article>`}).join('')}</div>`},
+mas(){return `<h2>Nube y sincronización</h2><div id="cl-box" class="warn">${cloudBox()}</div><h2>Respaldo</h2><p>Tus datos se guardan en este navegador y dispositivo. Descarga un respaldo cada semana y úsalo para pasar tu información del celular al PC.</p><div class="row"><button class="btn" data-a="exp">Descargar respaldo</button><label class="btn alt">Restaurar respaldo<input type="file" id="imp" accept=".json" hidden></label></div><h2>Bitácora de cambios</h2>`+(db.l.slice(0,80).map(x=>`<div class="log"><code>${x.id}</code> ${x.a} <b>${esc(x.n)}</b> <small>${new Date(x.t).toLocaleString('es-CO')}</small></div>`).join('')||'<p class="empty">Sin movimientos todavía.</p>')}};
+function cview(c){const g=t=>db.i.filter(i=>i.committee===c.id&&i.type===t);
+ return `<button class="btn alt" data-a="back">Volver a comités</button><h2 style="color:${c.color}">${esc(c.name)}</h2><div class="row"><button class="btn" style="background:var(--amb);color:var(--navy)" data-a="cpdf" data-id="${c.id}">Exportar resumen PDF</button><button class="btn alt" data-a="cwa" data-id="${c.id}">Agenda por WhatsApp</button><button class="btn alt" data-a="rencom" data-id="${c.id}">Renombrar</button><button class="btn red" data-a="delcom" data-id="${c.id}">Eliminar</button></div><h2>Proyectos</h2>${g('project').map(pc).join('')||'<p class="empty">Sin proyectos.</p>'}<h2>Agenda</h2>${list(g('event').concat(g('task').filter(t=>!t.done)).sort(cmp),'Sin eventos ni tareas.')}<h2>Actas</h2>${list(g('acta'),'Sin actas.')}<h2>Apuntes</h2>${list(g('note'),'Sin apuntes.')}`}
+function search(){const q=S.q.toLowerCase(),bc=db.b.filter(b=>(b.ref+' '+b.text).toLowerCase().includes(q)),r=db.i.filter(i=>[i.id,i.title,i.body,i.place,(i.tags||[]).join(' '),cm(i.committee)?.name].join(' ').toLowerCase().includes(q));return `<h2>${r.length} resultado(s) para "${esc(S.q)}"</h2>`+list(r,bc.length?'Sin registros.':'Nada coincide.')+(bc.length?'<h2>Citas guardadas</h2>'+bc.map(citeCard).join(''):'')}
+function render(){if(REC)REC.stop();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.id===S.tab&&!S.q));$('#main').innerHTML=S.q?search():V[S.tab]()}
+function detail(id){const i=get(id);if(!i)return;S.cur=id;ED.lock=false;const r=rel(i),dlg=$('#dlg');
+ const info=[i.type==='anec'?esc((i.tipo||'')+(i.fuente?' - Fuente: '+i.fuente:'')):i.type==='acta'?esc(i.status||''):i.type==='sermon'?fd(i.date)+(i.sede?' en '+esc(i.sede):'')+' ('+esc(i.status||'')+')':i.type==='event'?fd(i.date)+(i.time?' '+i.time:'')+(i.place?' en '+esc(i.place):''):i.type==='project'?fd(i.date)+(i.end?' hasta '+fd(i.end):'')+' ('+esc(i.status)+')':i.type==='task'?'Vence: '+(fd(i.date)||'sin fecha'):fd(i.date)].join('');
+ let ts='';if(i.type==='project'){ts=`<h2>Tareas</h2>`+db.i.filter(t=>t.parent===id).map(t=>`<label class="rl" style="color:var(--ink);margin:4px 0"><input type="checkbox" data-a="tgl" data-id="${t.id}" ${t.done?'checked':''}> <span data-a="open" data-id="${t.id}">${esc(t.title)} <small>${fd(t.date)}</small></span></label>`).join('')+`<div class="row"><input id="nt" placeholder="Nueva tarea" style="flex:1"><button class="btn" data-a="addt" data-id="${id}">Agregar</button></div>`}
+ dlg.innerHTML=`<div class="meta"><code>${i.id}</code><b>${T[i.type][1]}</b>${cc(i)}</div><h2 style="margin-top:6px">${esc(i.title)}</h2><div class="meta">${info}${(i.tags||[]).map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</div>${i.type==='sermon'?hsec(i)+sbody(i):i.type==='acta'?abody(i):i.rich?`<div class="body rt" style="margin-top:10px">${RH(i.rich)}</div>`:i.body?`<div class="body" style="margin-top:10px">${esc(i.body)}</div>`:''}${ts}<h2>Relacionado automáticamente</h2>${[...r].map(([k,w])=>{const x=get(k);return `<div class="rl" data-a="open" data-id="${k}"><code>${k}</code><span style="flex:1">${esc(x.title)}</span><small>${w}</small></div>`}).join('')||'<p class="empty">Aún sin relaciones. Menciona títulos, comparte etiquetas o vincula desde Editar.</p>'}<div class="row" style="margin-top:16px"><button class="btn" data-a="edit" data-id="${id}">Editar</button>${['sermon','project','event','acta'].includes(i.type)?`<button class="btn" style="background:var(--amb);color:var(--navy)" data-a="pdf" data-id="${id}">Exportar PDF</button>`:''}${i.type==='sermon'?`<button class="btn" style="background:var(--navy)" data-a="pm" data-id="${id}">Modo predicación</button><button class="btn alt" data-a="dup" data-id="${id}">Duplicar</button><button class="btn alt" data-a="tsave" data-id="${id}">Guardar como plantilla</button><button class="btn" data-a="hreg" data-id="${id}">Registrar predicación</button>`:''}${i.type!=='note'?`<button class="btn alt" data-a="wa" data-id="${id}">WhatsApp</button>`:''}<button class="btn alt" data-a="about" data-id="${id}">Apuntar sobre esto</button><button class="btn red" data-a="del" data-id="${id}">Eliminar</button><button class="btn alt" data-a="close">Cerrar</button></div>`;
+ if(!dlg.open)dlg.showModal()}
+function edit(id,type,pre){if(id&&get(id)?.type==='sermon')return sedit(id);if(type==='sermon')return schoose();if(id&&get(id)?.type==='acta')return aedit(id);if(type==='acta')return aedit('');ED.lock=false;const i=id?get(id):{type,title:'',body:'',committee:S.com,date:TD(),links:[],tags:[],status:'Planeado',done:false,...pre};type=i.type;Object.assign(ED,{it:i,links:[...(i.links||[])],lock:true});
+ const dl={note:'Fecha del apunte',event:'Fecha',project:'Inicio',task:'Vence',anec:'Fecha de registro'}[type],v=(k)=>esc(i[k]||'');
+ $('#dlg').innerHTML=`<h2 style="margin-top:0">${id?'Editar':'Nuevo'} ${T[type][1].toLowerCase()}</h2><label>Título<input id="f-title" value="${v('title')}"></label><div class="row"><div style="flex:1"><label>Comité<select id="f-com">${copt(i.committee)}</select></label></div><div style="flex:1"><label>${dl}<input id="f-date" type="date" value="${v('date')}"></label></div>${type==='event'?`<div style="flex:1"><label>Hora<input id="f-time" type="time" value="${v('time')}"></label></div>`:''}${type==='project'?`<div style="flex:1"><label>Fin previsto<input id="f-end" type="date" value="${v('end')}"></label></div>`:''}</div>
+ ${type==='event'?`<label>Lugar<input id="f-place" value="${v('place')}"></label>`:''}${type==='project'?`<label>Estado<select id="f-status">${['Planeado','En curso','Pausado','Cerrado'].map(s=>`<option ${i.status===s?'selected':''}>${s}</option>`).join('')}</select></label>`:''}${type==='task'?`<label>Proyecto<select id="f-parent"><option value="">Sin proyecto</option>${db.i.filter(p=>p.type==='project').map(p=>`<option value="${p.id}" ${i.parent===p.id?'selected':''}>${esc(p.title)}</option>`).join('')}</select></label>`:''}
+ ${type==='anec'?`<div class="row"><div style="flex:1"><label>Tipo<select id="f-tipo">${ATP.map(x=>`<option ${i.tipo===x?'selected':''}>${x}</option>`).join('')}</select></label></div><div style="flex:2"><label>Fuente (opcional)<input id="f-fuente" value="${esc(i.fuente||'')}" placeholder="Autor, libro o a quién le sucedió"></label></div></div>`:''}${RTYPES.includes(type)?tbar():''}<div class="lb"><div class="sh">${type==='note'?'Apunte':'Descripción y notas'} <button type="button" class="btn alt mic" data-a="mic" data-id="f-body">Dictar</button></div>${RTYPES.includes(type)?`<div class="rte" id="f-body" contenteditable="true" data-ph="Escribe o dicta aquí…" style="min-height:140px">${RH(i.rich||i.body||'')}</div>`:`<textarea id="f-body" class="ruled" rows="6">${v('body')}</textarea>`}</div><label>Etiquetas (separadas por coma)<input id="f-tags" value="${esc((i.tags||[]).join(', '))}"></label>
+ <div id="sg"></div><label>Vincular con otro registro<input id="f-ls" placeholder="Escribe para buscar…" autocomplete="off"></label><div id="ls"></div><div id="lk"></div>
+ <div id="xb" class="warn" hidden>¿Salir sin guardar los cambios? <button class="btn red" data-a="exit">Sí, salir</button> <button class="btn alt" data-a="stay">Seguir editando</button></div><div class="row" style="margin-top:14px"><button class="btn" data-a="savef">Guardar</button><button class="btn alt" data-a="close">Cancelar</button></div>`;
+ updLinks();sugg();if(!$('#dlg').open)$('#dlg').showModal();if(!id)$('#f-title').focus()}
+function updLinks(){$('#lk').innerHTML=ED.links.map(k=>{const x=get(k);return x?`<span class="chip">${k} ${esc(x.title)} <button data-a="rmlink" data-id="${k}" style="border:0;background:none;cursor:pointer">x</button></span> `:''}).join('')}
+function sugg(){const cur=ED.it.id,tx=(($('#f-title')?.value||'')+' '+(($('#f-body')?.value??$('#f-body')?.innerText)||'')).toLowerCase(),s=db.i.filter(o=>o.id!==cur&&!ED.links.includes(o.id)&&o.title.length>=4&&tx.includes(o.title.toLowerCase()));
+ $('#sg').innerHTML=s.length?`<div class="warn">Detecté menciones: ${s.map(o=>`<button class="btn alt" style="padding:2px 10px;margin:2px" data-a="addlink" data-id="${o.id}">Vincular ${esc(o.title)}</button>`).join('')}</div>`:''}
+function saveForm(){const g=s=>$(s)?.value??'',t=g('#f-title').trim();if(!t){toast('Escribe un título');return}
+ const it={...ED.it,title:t,body:g('#f-body'),committee:g('#f-com'),date:g('#f-date'),links:ED.links,tags:g('#f-tags').split(/[,\s]+/).map(x=>x.replace(/^#/,'')).filter(Boolean)};
+ if(it.type==='event'){it.time=g('#f-time');it.place=g('#f-place').trim()}
+ if(it.type==='project'){it.end=g('#f-end');it.status=g('#f-status')}
+ if(it.type==='task'){it.parent=g('#f-parent')}
+ if(it.type==='anec'){it.tipo=g('#f-tipo');it.fuente=g('#f-fuente').trim()}
+ if(RTYPES.includes(it.type)){it.rich=ser($('#f-body'));it.body=PT(it.rich)}
+ put(it);ED.lock=false;$('#dlg').close();render();toast('Guardado')}
+
+const nz=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[\s.]/g,'');
+const BK=`Génesis,GEN,50;Éxodo,EXO,40;Levítico,LEV,27;Números,NUM,36;Deuteronomio,DEU,34;Josué,JOS,24;Jueces,JDG,21;Rut,RUT,4;1 Samuel,1SA,31;2 Samuel,2SA,24;1 Reyes,1KI,22;2 Reyes,2KI,25;1 Crónicas,1CH,29;2 Crónicas,2CH,36;Esdras,EZR,10;Nehemías,NEH,13;Ester,EST,10;Job,JOB,42;Salmos,PSA,150;Proverbios,PRO,31;Eclesiastés,ECC,12;Cantares,SNG,8;Isaías,ISA,66;Jeremías,JER,52;Lamentaciones,LAM,5;Ezequiel,EZK,48;Daniel,DAN,12;Oseas,HOS,14;Joel,JOL,3;Amós,AMO,9;Abdías,OBA,1;Jonás,JON,4;Miqueas,MIC,7;Nahúm,NAM,3;Habacuc,HAB,3;Sofonías,ZEP,3;Hageo,HAG,2;Zacarías,ZEC,14;Malaquías,MAL,4;Mateo,MAT,28;Marcos,MRK,16;Lucas,LUK,24;Juan,JHN,21;Hechos,ACT,28;Romanos,ROM,16;1 Corintios,1CO,16;2 Corintios,2CO,13;Gálatas,GAL,6;Efesios,EPH,6;Filipenses,PHP,4;Colosenses,COL,4;1 Tesalonicenses,1TH,5;2 Tesalonicenses,2TH,3;1 Timoteo,1TI,6;2 Timoteo,2TI,4;Tito,TIT,3;Filemón,PHM,1;Hebreos,HEB,13;Santiago,JAS,5;1 Pedro,1PE,5;2 Pedro,2PE,3;1 Juan,1JN,5;2 Juan,2JN,1;3 Juan,3JN,1;Judas,JUD,1;Apocalipsis,REV,22`.split(';').map(x=>{const[n,c,k]=x.split(',');return{n,c,k:+k,s:nz(n)}});
+const AL={jn:'juan',mt:'mateo',mr:'marcos',lc:'lucas',hch:'hechos',ro:'romanos',stg:'santiago',ap:'apocalipsis',sal:'salmos',sl:'salmos',pr:'proverbios',gn:'genesis',ex:'exodo',lv:'levitico',nm:'numeros',dt:'deuteronomio',is:'isaias',jer:'jeremias',ef:'efesios',fil:'filipenses',col:'colosenses',heb:'hebreos',gal:'galatas',tit:'tito',flm:'filemon','1jn':'1juan','2jn':'2juan','3jn':'3juan'};
+const SEC=[['salut','Salutaciones'],['alab','Alabanza'],['intro','Introducción'],['desa','Desarrollo del tema'],['anec','Anécdota'],['concl','Conclusión'],['cierre','Cierre']];
+function findBook(tok){let t=nz(tok);const al=AL[t];if(al)t=al;else if(t.length<3&&!/^\d/.test(t))return -1;return BK.findIndex(b=>b.s.startsWith(t))}
+function parseRef(s){const m=s.trim().match(/^((?:[123]\s*)?[A-Za-zÁÉÍÓÚáéíóúñÑ.]+)\s*(\d+)?(?:\s*[:.,]\s*(\d+)(?:\s*[-–]\s*(\d+))?)?$/);if(!m)return null;const bi=findBook(m[1]);return bi<0?null:{bi,ch:+m[2]||0,v1:+m[3]||0,v2:+m[4]||0}}
+const label=(bi,ch,vs)=>{const n=BK[bi].n+' '+ch;if(!vs.length||vs.some(v=>!v))return n;const a=vs[0],b=vs[vs.length-1];return n+':'+(vs.length===1?a:(b-a===vs.length-1?a+'-'+b:vs.join(',')))};
+const quote=c=>`“${c.text}” (${c.ref}${c.ver==='RV1909'?' RV1909':''})`;
+const BC={},BR=new WeakMap(),RC=new Map();
+async function chap(bi,ch){const k=bi+':'+ch;if(BC[k])return BC[k];const r=await fetch(`https://bible-api.com/data/rv1909/${BK[bi].c}/${ch}`);if(!r.ok)throw 0;const d=await r.json(),v=(d.verses||[]).map(x=>({verse:x.verse,text:String(x.text).replace(/\s+/g,' ').trim()}));if(!v.length)throw 0;return BC[k]=v}
+const bibleBox=ed=>`<div class="bb" data-ed="${ed}"><div class="row"><select class="bk"><option value="">Libro…</option>${BK.map((b,i)=>`<option value="${i}">${b.n}</option>`).join('')}</select><select class="bc"><option value="">Cap.</option></select></div><div class="row"><input class="br" style="flex:1;min-width:170px" placeholder="Ej.: Juan 3:16-18, Sal 23, 1 Co 13"><button class="btn" data-a="bsearch">Buscar</button></div><div class="bo"></div></div>`;
+function bsel(el){const bb=el.closest('.bb'),bk=bb.querySelector('.bk'),b=BK[bk.value];if(el===bk){bb.querySelector('.bc').innerHTML=b?Array.from({length:b.k},(_,i)=>`<option>${i+1}</option>`).join(''):'<option value="">Cap.</option>';if(b){bb.querySelector('.br').value=b.n+' 1';bsearch(bb)}}else if(b&&el.value){bb.querySelector('.br').value=b.n+' '+el.value;bsearch(bb)}}
+async function bsearch(bb){const o=bb.querySelector('.bo'),p=parseRef(bb.querySelector('.br').value);
+ if(!p||!p.ch){o.innerHTML='<p class="empty">Escribe libro y capítulo. Ejemplos: Juan 3:16, Sal 23, 1 Co 13:4-7.</p>';return}
+ if(p.ch>BK[p.bi].k){o.innerHTML=`<p class="empty">${BK[p.bi].n} tiene ${BK[p.bi].k} capítulos.</p>`;return}
+ o.innerHTML='<p class="empty">Buscando…</p>';
+ try{let v=await chap(p.bi,p.ch);if(p.v1)v=v.filter(x=>x.verse>=p.v1&&x.verse<=(p.v2||p.v1));if(!v.length)throw 0;BR.set(bb,{bi:p.bi,ch:p.ch,v,ver:'RV1909'});bshow(bb)}
+ catch(e){BR.set(bb,{bi:p.bi,ch:p.ch,v:[],ver:'Texto propio',v1:p.v1,v2:p.v2});o.innerHTML='<div class="warn">No pude traer el texto (sin conexión o pasaje no encontrado). Pega aquí el texto de tu Biblia y úsalo igual.</div><textarea class="bm ruled" rows="3" placeholder="Pega el texto del pasaje"></textarea><div class="row"><button class="btn alt" data-a="bman">Usar este texto</button></div>'}}
+function bshow(bb){const r=BR.get(bb);bb.querySelector('.bo').innerHTML=`<div class="bv">${r.v.map(x=>`<p class="vs" data-v="${x.verse}">${x.verse?`<sup>${x.verse}</sup> `:''}${esc(x.text)}</p>`).join('')}</div><div class="meta">${esc(r.ref||label(r.bi,r.ch,r.v.map(x=>x.verse)))} (${r.ver}). Toca versículos para elegir solo algunos.</div><div class="row">${bb.dataset.ed==='1'?`<select class="bs">${SEC.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select><button class="btn" data-a="bins">Insertar en la prédica</button>`:''}<button class="btn alt" data-a="bcopy">Copiar</button><button class="btn alt" data-a="bsave">Guardar en biblioteca</button></div>`}
+function bsel2(bb){const r=BR.get(bb);if(!r||!r.v.length){toast('Busca un pasaje primero');return null}const on=[...bb.querySelectorAll('.vs.on')].map(e=>+e.dataset.v),v=on.length?r.v.filter(x=>on.includes(x.verse)):r.v;return{ref:on.length||!r.ref?label(r.bi,r.ch,v.map(x=>x.verse)):r.ref,text:v.map(x=>x.text).join(' '),ver:r.ver,bi:r.bi,ch:r.ch}}
+function saveCite(c){let b=db.b.find(x=>x.ref===c.ref&&x.ver===c.ver&&x.text===c.text);if(!b){b={id:'B-'+String(db.s.cite=(db.s.cite||0)+1).padStart(3,'0'),ref:c.ref,text:c.text,ver:c.ver,bi:c.bi,ch:c.ch,u:Date.now()};db.b.push(b);save()}return b.id}
+function copy(t){(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast('Copiado'),()=>{const x=document.createElement('textarea');x.value=t;(document.querySelector('dialog[open]')||document.body).appendChild(x);x.select();try{document.execCommand('copy');toast('Copiado')}catch(e){toast('No se pudo copiar')}x.remove()})}
+function refsIn(t){const s=new Set(),re=/((?:[123]\s?)?[A-Za-zÁÉÍÓÚáéíóúñÑ]+\.?)\s*(\d{1,3})/g;let m;while((m=re.exec(t))){const bi=findBook(m[1]);if(bi>=0&&+m[2]>=1&&+m[2]<=BK[bi].k)s.add(bi+':'+(+m[2]))}return s}
+const refsOf=i=>{const k=i.id+':'+i.updated;let r=RC.get(k);if(!r)RC.set(k,r=refsIn([i.title,i.body,i.tema,i.cita].join(' ')));return r};
+const usedIn=b=>db.i.filter(i=>(i.cites||[]).includes(b.id)||refsOf(i).has(b.bi+':'+b.ch));
+const citeCard=b=>`<article class="card" style="--c:var(--amb)" data-a="cite" data-id="${b.id}"><div class="meta"><code>${b.id}</code><b>${esc(b.ref)}</b>${b.ver==='RV1909'?'RV1909':'Texto propio'}<span class="rel">${usedIn(b).length} uso(s)</span></div><p style="font-family:Georgia,serif">${esc(b.text)}</p></article>`;
+const citeList=()=>{const q=(S.bl||'').toLowerCase(),a=db.b.filter(b=>(b.ref+' '+b.text).toLowerCase().includes(q));return a.map(citeCard).join('')||'<p class="empty">Aún no hay citas guardadas. Busca un pasaje y toca "Guardar en biblioteca".</p>'};
+function dcite(id){const b=db.b.find(x=>x.id===id);if(!b)return;ED.lock=false;const u=usedIn(b);
+ $('#dlg').innerHTML=`<div class="meta"><code>${b.id}</code><b>${esc(b.ref)}</b>${b.ver==='RV1909'?'RV1909':'Texto propio'}</div><div class="body" style="margin-top:10px">${esc(b.text)}</div><h2>Aparece en (misma cita o mismo capítulo)</h2>${u.map(x=>`<div class="rl" data-a="open" data-id="${x.id}"><code>${x.id}</code><span style="flex:1">${esc(x.title)}</span><small>${T[x.type][1]}</small></div>`).join('')||'<p class="empty">Aún no se usa en ninguna prédica o apunte. Si escribes esta referencia en un texto, aparecerá aquí.</p>'}<div class="row" style="margin-top:16px"><button class="btn" data-a="ccopy" data-id="${id}">Copiar</button><button class="btn alt" data-a="cwa2" data-id="${id}">WhatsApp</button><button class="btn red" data-a="cdel" data-id="${id}">Eliminar</button><button class="btn alt" data-a="close">Cerrar</button></div>`;
+ if(!$('#dlg').open)$('#dlg').showModal()}
+const sbody=i=>`<div class="body" style="margin-top:10px">${i.cita?`<b>Cita central:</b> ${esc(i.cita)}\n`:''}${i.tema?`<b>Tema:</b> ${esc(i.tema)}`:''}</div>`+SEC.filter(x=>PT((i.f||{})[x[0]]).trim()&&(x[0]!=='alab'||i.alabOn!==false)).map(x=>`<h2 style="font-size:15px">${x[1]}</h2><div class="body rt">${RH(i.f[x[0]])}</div>`).join('')+((i.cites||[]).length?`<h2 style="font-size:15px">Citas de la biblioteca</h2>`+i.cites.map(k=>db.b.find(b=>b.id===k)).filter(Boolean).map(b=>`<div class="rl" data-a="cite" data-id="${b.id}"><code>${b.id}</code><span style="flex:1">${esc(b.ref)}</span></div>`).join(''):'');
+function updCites(){$('#sc').innerHTML=ED.cites.map(k=>{const b=db.b.find(x=>x.id===k);return b?`<span class="chip">${esc(b.ref)} <button data-a="rmcite" data-id="${k}" style="border:0;background:none;cursor:pointer">x</button></span> `:''}).join('')||'<span class="empty">Ninguna todavía.</span>'}
+function sedit(id,pre){const i=id?get(id):{type:'sermon',title:'',date:TD(),sede:db.cfg.sede||'',tema:'',cita:'',status:'Borrador',f:{},alabOn:true,cites:[],links:[],tags:[],committee:S.com,...pre},f=i.f||{},v=k=>esc(i[k]||'');
+ ED.it=i;ED.cites=[...(i.cites||[])];ED.links=[...(i.links||[])];ED.lock=true;
+ $('#dlg').innerHTML=`<h2 style="margin-top:0">${id?'Editar':'Nueva'} prédica</h2><label>Título<input id="s-title" value="${v('title')}"></label>
+ <div class="row"><div style="flex:1"><label>Fecha<input id="s-date" type="date" value="${v('date')}"></label></div><div style="flex:1"><label>Sede<input id="s-sede" value="${v('sede')}"></label></div></div>
+ <label>Tema<input id="s-tema" value="${v('tema')}"></label><label>Cita bíblica central<input id="s-cita" value="${v('cita')}" placeholder="Ej.: Juan 3:16"></label>
+ <div class="row"><div style="flex:1"><label>Comité<select id="s-com">${copt(i.committee)}</select></label></div><div style="flex:1"><label>Estado<select id="s-status">${['Borrador','Lista para predicar','Predicada'].map(x=>`<option ${i.status===x?'selected':''}>${x}</option>`).join('')}</select></label></div></div>
+ <details open><summary><b>Buscador bíblico</b>: elige versículos e insértalos en la sección que quieras</summary>${bibleBox(1)}</details>
+ <details><summary><b>Banco de anécdotas e ilustraciones</b>: busca e inserta una en la sección que elijas</summary><div class="bb"><div class="row"><input id="an-q" placeholder="Buscar por tema, etiqueta o texto" style="flex:1"><select id="an-sec">${SEC.map(([k,n])=>`<option value="${k}" ${k==='anec'?'selected':''}>${n}</option>`).join('')}</select></div><div id="an-r"></div><div class="row"><button type="button" class="btn alt" data-a="asel">Guardar el texto seleccionado en el banco</button></div></div></details>
+ ${tbar()}${SEC.map(([k,n])=>`<div class="lb"><div class="sh">${n}${k==='alab'?` <span><input type="checkbox" id="s-alabon" ${i.alabOn!==false?'checked':''}> aplica</span>`:''} <button type="button" class="btn alt mic" data-a="mic" data-id="s-${k}">Dictar</button></div><div class="rte" id="s-${k}" contenteditable="true" data-ph="Escribe o dicta aquí…" style="min-height:${k==='desa'?'220px':'90px'}">${RH(f[k]||'')}</div></div>`).join('')}
+ <label>Etiquetas (separadas por coma)<input id="s-tags" value="${esc((i.tags||[]).join(', '))}"></label><label>Citas guardadas en esta prédica</label><div id="sc"></div>
+ <div id="xb" class="warn" hidden>¿Salir sin guardar los cambios? <button class="btn red" data-a="exit">Sí, salir</button> <button class="btn alt" data-a="stay">Seguir editando</button></div><div class="row" style="margin-top:14px;position:sticky;bottom:-18px;background:#fff;padding:8px 0"><button class="btn" data-a="ssave">Guardar</button><button class="btn" style="background:var(--amb);color:var(--navy)" data-a="ssavepdf">Guardar y exportar PDF</button><button class="btn alt" data-a="close">Cancelar</button></div>`;
+ updCites();anr();if(!$('#dlg').open)$('#dlg').showModal()}
+function ssave(){const g=s=>$(s)?.value??'',t=g('#s-title').trim();if(!t){toast('Escribe un título');return null}
+ const f={};SEC.forEach(([k])=>f[k]=ser($('#s-'+k)));
+ const it={...ED.it,title:t,date:g('#s-date'),sede:g('#s-sede').trim(),tema:g('#s-tema').trim(),cita:g('#s-cita').trim(),committee:g('#s-com'),status:g('#s-status'),f,alabOn:$('#s-alabon').checked,cites:ED.cites,links:ED.links,tags:g('#s-tags').split(/[,\s]+/).map(x=>x.replace(/^#/,'')).filter(Boolean)};
+ it.body=[it.tema,it.cita,...SEC.map(([k])=>PT(f[k]))].join('\n').replace(/\n{3,}/g,'\n\n').trim();db.cfg.sede=it.sede;const r=put(it);ED.lock=false;render();return r}
+const PCSS=`@page{size:Letter;margin:2.3cm 2.4cm 2.5cm;@bottom-center{content:counter(page);font:10pt Georgia,serif;color:#667}}
+*{box-sizing:border-box}body{margin:0;font:12pt/1.65 "Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;color:#1a1a1a;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+header{text-align:center;margin-bottom:1cm}.sede{font-size:11pt;color:#14213d;letter-spacing:.05em}
+h1{font-size:25pt;line-height:1.2;margin:.5cm 0 .3cm;text-align:center;color:#14213d}
+.orn{text-align:center;color:#b9770e;margin:.2cm 0}.orn:before,.orn:after{content:"";display:inline-block;width:2.2cm;border-top:1px solid #b9770e;vertical-align:middle;margin:0 .3cm}
+.meta{text-align:center;font-size:11pt;color:#333;margin:.1cm 0}.cc{margin:.6cm 1.2cm 0;padding:.35cm .5cm;border-top:1px solid #bbb;border-bottom:1px solid #bbb;text-align:center;font-style:italic;font-size:12.5pt}
+section{margin-top:.8cm}h2{text-align:center;font-size:14pt;color:#14213d;margin:0 0 .35cm;break-after:avoid}h2:after{content:"";display:block;width:1.4cm;border-top:2px solid #e8a02f;margin:.15cm auto 0}
+p{margin:0 0 .28cm;text-indent:1cm;orphans:3;widows:3}p.q{margin:.3cm 1cm .35cm;padding-left:.4cm;border-left:3px solid #12877a;text-indent:0;font-style:italic;color:#222}
+p.t{text-indent:0;margin-left:.6cm}.t2{margin-left:.6cm;font-size:11pt;color:#444}.t2 p{text-indent:0}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}table{width:100%;border-collapse:collapse;font-size:10.5pt;margin:.1cm 0 .2cm;text-align:left;hyphens:none}th,td{border:1px solid #b8c0cc;padding:.12cm .2cm;vertical-align:top}th{background:#eaeff6;color:#14213d;text-align:center}table.inf th{width:4.2cm;text-align:left}td.c{text-align:center}tr{break-inside:avoid}.firmas{display:flex;gap:2cm;margin-top:2.4cm;break-inside:avoid}.firmas>div{flex:1;text-align:center;font-size:11pt}.ln{border-top:1px solid #333;margin-bottom:.15cm}section h3{text-align:center;font-size:13pt;color:#14213d;margin:.5cm 0 .2cm;break-after:avoid}section h4{text-align:center;font-style:italic;font-size:12pt;color:#22335b;margin:.35cm 0 .15cm;break-after:avoid}section hr{border:0;border-top:1px solid #d6b160;width:3cm;margin:.5cm auto}section blockquote{margin:.3cm 1cm .35cm;padding-left:.4cm;border-left:3px solid #12877a;font-style:italic}section blockquote p{text-indent:0;margin:0}section ul,section ol{margin:0 0 .3cm 1.3cm;padding:0}section li{margin-bottom:.08cm}section li p{text-indent:0;margin:0}section p[style*=center]{text-indent:0}
+`;
+const RTYPES=['note','project','event','anec'],HM='<!--h-->',isH=t=>typeof t==='string'&&t.startsWith(HM),parseH=h=>new DOMParser().parseFromString(h,'text/html').body;
+const MAP={B:'b',STRONG:'b',I:'i',EM:'i',U:'u',S:'s',STRIKE:'s',P:'p',DIV:'p',BR:'br',H1:'h3',H2:'h3',H3:'h3',H4:'h4',UL:'ul',OL:'ol',LI:'li',BLOCKQUOTE:'blockquote',HR:'hr',SPAN:'span',MARK:'span',FONT:'span'};
+const FS={1:.7,2:.85,3:1,4:1.15,5:1.4,6:1.8,7:2.3},okc=v=>v&&v!=='transparent'&&v!=='rgba(0, 0, 0, 0)'&&/^(#[0-9a-f]{3,8}|rgba?\([\d\s,.%]+\)|[a-z]+)$/i.test(v);
+function san(n){let o='';for(const c of n.childNodes){if(c.nodeType===3){o+=esc(c.textContent);continue}if(c.nodeType!==1)continue;const T=c.tagName;if(/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|LINK|META|IMG|SVG|TEMPLATE)$/.test(T))continue;const g=MAP[T];if(!g){o+=san(c);continue}if(g==='br'||g==='hr'){o+='<'+g+'>';continue}
+ const st=c.style||{};let inner=san(c);
+ if(g[0]!=='h'&&(st.fontWeight==='bold'||+st.fontWeight>=600))inner='<b>'+inner+'</b>';if(st.fontStyle==='italic')inner='<i>'+inner+'</i>';const td=st.textDecorationLine||st.textDecoration||'';if(/underline/.test(td))inner='<u>'+inner+'</u>';if(/line-through/.test(td))inner='<s>'+inner+'</s>';
+ {const css=[];let bg=st.backgroundColor;if(T==='MARK'&&!okc(bg))bg='#ffe066';if(okc(bg))css.push('background-color:'+bg);const col=(T==='FONT'&&c.getAttribute('color'))||st.color;if(okc(col))css.push('color:'+col);const sz=T==='FONT'&&FS[c.getAttribute('size')];if(sz&&sz!==1)css.push('font-size:'+sz+'em');if(css.length)inner=`<span style="${css.join(';')}">${inner}</span>`}
+ if(g==='span'){o+=inner;continue}
+ const al=['p','h3','h4','li','blockquote'].includes(g)&&/^(center|right|justify|left)$/.test(st.textAlign)?` style="text-align:${st.textAlign}"`:'';o+=`<${g}${al}>${inner}</${g}>`}
+ return o}
+const ser=el=>{const h=san(parseH(el.innerHTML)).trim();return h.replace(/<(?!hr)[^>]*>|&nbsp;|\s/g,'')?HM+h:''};
+const RH=t=>isH(t)?san(parseH(t.slice(HM.length))):String(t||'').split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('');
+function plainH(t){const b=parseH(t.slice(HM.length));b.querySelectorAll('p,h3,h4,li,blockquote,hr,br').forEach(e=>e.after('\n'));return b.textContent.replace(/\n{3,}/g,'\n\n').trim()}
+const PT=t=>isH(t)?plainH(t):String(t||'');
+function rteAdd(el,t){let l=el.lastElementChild;if(!l||/^(UL|OL|BLOCKQUOTE|HR)$/.test(l.tagName)){l=document.createElement('p');el.appendChild(l)}if(!l.textContent)l.querySelector('br')?.remove();l.append((l.textContent&&!/\s$/.test(l.textContent)?' ':'')+t)}
+const SW=['#fff176','#b9f6ca','#81d4fa','#ffccbc'],TC=['#14213d','#c0392b','#12877a','#b9770e'];
+const tbtn=(c,l,t,v)=>`<button type="button" data-a="fmt" data-id="${c}"${v?` data-v="${v}"`:''} title="${t}">${l}</button>`;
+const swb=(c,col,t)=>`<button type="button" class="sw" style="background:${col}" data-a="fmt" data-id="${c}" data-v="${col}" title="${t}"></button>`;
+const tbar=()=>`<div class="tb" id="tb"><span class="g">${tbtn('bold','<b>N</b>','Negrita')}${tbtn('italic','<i>K</i>','Cursiva')}${tbtn('underline','<u>S</u>','Subrayado')}${tbtn('strikeThrough','<s>T</s>','Tachado')}</span><span class="g">Resaltar ${SW.map(c=>swb('hiliteColor',c,'Resaltar el texto seleccionado')).join('')}${tbtn('hiliteColor','Sin','Quitar resaltado','transparent')}</span><span class="g">Sombrear párrafo ${SW.map(c=>swb('hiliteBlock',c,'Sombrear todo el párrafo')).join('')}</span><span class="g">Color ${TC.map(c=>swb('foreColor',c,'Color de letra')).join('')}</span><span class="g">${tbtn('formatBlock','Subtítulo','Subtítulo de sección','h3')}${tbtn('formatBlock','Subtítulo menor','Subtítulo menor','h4')}${tbtn('formatBlock','Recuadro','Recuadro de énfasis','blockquote')}${tbtn('sec','+ Sección','Insertar una sección nueva')}${tbtn('insertHorizontalRule','Separador','Línea separadora')}</span><span class="g">${tbtn('insertUnorderedList','• Lista','Lista con viñetas')}${tbtn('insertOrderedList','1. Lista','Lista numerada')}${tbtn('justifyCenter','Centrar','Centrar')}${tbtn('justifyFull','Justificar','Justificar')}${tbtn('justifyLeft','Izquierda','Alinear a la izquierda')}</span><span class="g">${tbtn('fontSize','A+','Letra más grande','5')}${tbtn('fontSize','A','Tamaño normal','3')}${tbtn('fontSize','a-','Letra más pequeña','2')}</span><span class="g">${tbtn('clear','Limpiar','Quitar formato')}${tbtn('undo','Deshacer','Deshacer')}${tbtn('redo','Rehacer','Rehacer')}</span></div>`;
+document.addEventListener('focusin',e=>{if(e.target.classList?.contains('rte')){ED.rt=e.target;try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(x){}}});
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&ED.rt&&ED.rt.contains(s.anchorNode))ED.rg=s.getRangeAt(0).cloneRange()});
+document.addEventListener('mousedown',e=>{if(e.target.closest('#tb'))e.preventDefault()});
+document.addEventListener('paste',e=>{if(e.target.classList?.contains('rte')){e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}});
+const TPL=[
+{id:'b1',n:'Expositivo (tres puntos)',f:{salut:'Saludo al pastor, hermanos y visitantes.',intro:'Contexto del pasaje y la necesidad a la que responde.\nPropósito del mensaje en una frase.',desa:'1. Primer punto:\nExplicación, texto de apoyo y aplicación.\n\n2. Segundo punto:\nExplicación, texto de apoyo y aplicación.\n\n3. Tercer punto:\nExplicación, texto de apoyo y aplicación.',anec:'Ilustración breve que refuerce el punto central.',concl:'Resumen de los tres puntos y llamado a la acción.',cierre:'Oración final y despedida.'}},
+{id:'b2',n:'Temático (problema, verdad, aplicación)',f:{salut:'Saludo al pastor, hermanos y visitantes.',intro:'Presentar el problema o la pregunta que enfrentamos.',desa:'La verdad bíblica: textos que responden.\n\nCómo se ve en la vida diaria.\n\nPasos de aplicación para esta semana.',anec:'Testimonio o ejemplo real.',concl:'Idea central en una frase y reto para la congregación.',cierre:'Oración final y despedida.'}},
+{id:'b3',n:'Evangelístico',f:{salut:'Saludo cordial, especialmente a los visitantes.',intro:'Punto de contacto: una pregunta o situación que todos conocen.',desa:'La necesidad del ser humano.\n\nLa respuesta de Dios en Cristo.\n\nLa invitación a responder hoy.',anec:'Testimonio de transformación.',concl:'Resumen del mensaje y llamado.',cierre:'Oración de entrega y bienvenida a los que respondan.'}},
+{id:'b4',n:'Devocional breve',f:{salut:'Saludo breve.',intro:'Lectura del texto y una idea.',desa:'Una enseñanza central con dos aplicaciones prácticas.',concl:'Frase para recordar durante la semana.',cierre:'Oración corta.'}}];
+function schoose(){ED.lock=false;const sm=db.i.filter(i=>i.type==='sermon').sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,8);
+ $('#dlg').innerHTML=`<h2 style="margin-top:0">Nueva prédica</h2><div class="row"><button class="btn" data-a="stpl" data-id="">Empezar en blanco</button></div><h2>Plantillas</h2>${TPL.concat(db.tp).map(t=>`<div class="rl" data-a="stpl" data-id="${t.id}"><span style="flex:1"><b>${esc(t.n)}</b></span>${t.id[0]==='U'?`<button class="btn alt mic" data-a="tpdel" data-id="${t.id}">Quitar</button>`:''}</div>`).join('')}<h2>Basarme en una prédica anterior</h2>${sm.map(x=>`<div class="rl" data-a="dup" data-id="${x.id}"><code>${x.id}</code><span style="flex:1">${esc(x.title)}</span><small>${esc(fd(x.date))}</small></div>`).join('')||'<p class="empty">Aún no tienes prédicas guardadas.</p>'}<div class="row" style="margin-top:14px"><button class="btn alt" data-a="close">Cancelar</button></div>`;if(!$('#dlg').open)$('#dlg').showModal()}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let REC=null;
+function dictar(id,btn){if(!SR){toast('Tu navegador no admite dictado. Usa el micrófono del teclado del celular.');return}
+ if(REC){REC.stop();return}const ta=$('#'+id);if(!ta)return;const r=new SR();r.lang='es-CO';r.continuous=true;r.interimResults=false;
+ r.onresult=e=>{for(let k=e.resultIndex;k<e.results.length;k++)if(e.results[k].isFinal){let t=e.results[k][0].transcript.trim().replace(/\s*\bpunto aparte\b\s*/gi,'.\n').replace(/\s*\bnueva línea\b\s*/gi,'\n').replace(/\s*\bdos puntos\b/gi,':').replace(/\s*\bpunto\b/gi,'.').replace(/\s*\bcoma\b/gi,',');if(ta.isContentEditable){t.split('\n').forEach((x,k)=>{if(k)ta.appendChild(document.createElement('p'));if(x)rteAdd(ta,x)})}else ta.value+=(ta.value&&!/\s$/.test(ta.value)?' ':'')+t;ta.dispatchEvent(new Event('input',{bubbles:true}))}};
+ r.onend=()=>{REC=null;btn.textContent='Dictar';btn.classList.remove('rec')};r.onerror=e=>toast(e.error==='not-allowed'?'Permite el micrófono en el navegador':'Error de dictado: '+e.error);
+ REC=r;btn.textContent='Detener';btn.classList.add('rec');try{r.start()}catch(e){REC=null}}
+function waH(t){const walk=n=>{let o='';for(const c of n.childNodes){if(c.nodeType===3){o+=c.textContent;continue}if(c.nodeType!==1)continue;const T=c.tagName.toLowerCase(),x=walk(c),y=x.trim();
+ if(T==='b')o+=y?'*'+y.replace(/\*/g,'')+'*':x;else if(T==='i')o+=y?'_'+y+'_':x;else if(T==='s')o+=y?'~'+y+'~':x;else if(T==='li')o+='• '+y+'\n';else if(T==='h3'||T==='h4')o+='\n*'+y.replace(/\*/g,'')+'*\n';else if(T==='blockquote')o+='> '+y+'\n';else if(T==='hr')o+='\n———\n';else if(T==='br')o+='\n';else if(T==='p')o+=x+'\n';else o+=x}return o};
+ return walk(parseH(t.slice(HM.length))).replace(/\n{3,}/g,'\n\n').trim()}
+function waText(i){const c=cm(i.committee),L=fd,B=i.rich?waH(i.rich):i.body;
+ if(i.type==='acta')return `*${i.title}*\n${c?c.name+'\n':''}${L(i.date)}${i.time?' a las '+i.time:''}${i.place?'\nLugar: '+i.place:''}${i.asunto?'\nAsunto: '+i.asunto:''}${(i.ac||[]).length?'\n\n*Acuerdos:*\n'+i.ac.map((a,k)=>(k+1)+'. '+a.t+(a.r?' (Responsable: '+a.r+')':'')+(a.d?' - hasta el '+L(a.d):'')).join('\n'):''}${i.next?.date?'\n\nPróxima reunión: '+L(i.next.date)+(i.next.time?' a las '+i.next.time:''):''}`;
+ if(i.type==='event')return `*Evento: ${i.title}*\n${L(i.date)}${i.time?' a las '+i.time:''}${i.place?'\nLugar: '+i.place:''}${c?'\nComité: '+c.name:''}${B?'\n\n'+B:''}`;
+ if(i.type==='project'){const ts=db.i.filter(x=>x.parent===i.id),d=ts.filter(x=>x.done).length;return `*Proyecto: ${i.title}*\nEstado: ${i.status}${i.date?'\nInicio: '+L(i.date):''}${i.end?'\nFin previsto: '+L(i.end):''}${ts.length?'\nAvance: '+d+' de '+ts.length+' tareas':''}${c?'\nComité: '+c.name:''}${B?'\n\n'+B:''}${ts.length?'\n\nTareas:\n'+ts.map(x=>(x.done?'☑ ':'☐ ')+x.title+(x.date?' ('+L(x.date)+')':'')).join('\n'):''}`}
+ if(i.type==='task')return `*Tarea: ${i.title}*\n${i.date?'Vence: '+L(i.date)+'\n':''}${c?'Comité: '+c.name:''}`;
+ if(i.type==='sermon')return `*Prédica: ${i.title}*\n${i.tema?'Tema: '+i.tema+'\n':''}${i.cita?'Cita central: '+i.cita+'\n':''}${L(i.date)}${i.sede?' - '+i.sede:''}`;
+ return `*${i.title}*\n${i.body||''}`}
+const wa=t=>{const u='https://wa.me/?text='+encodeURIComponent(t);window.open(u,'_blank')||(location.href=u)};
+const agtog=()=>`<button class="btn alt" data-a="mes">${S.mes?'Ver lista':'Ver calendario'}</button>`;
+function mesView(){const y=S.cy,m=S.cm,pre=y+'-'+String(m+1).padStart(2,'0'),start=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),t=TD(),by={};
+ filt(db.i.filter(i=>(i.type==='event'||i.type==='task')&&i.date&&i.date.startsWith(pre))).forEach(i=>(by[i.date]??=[]).push(i));
+ const cf=new Set(conflicts().flat().map(i=>i.id));let cells='';for(let k=0;k<start;k++)cells+='<div></div>';
+ for(let d=1;d<=dim;d++){const ds=pre+'-'+String(d).padStart(2,'0'),a=by[ds]||[];cells+=`<div class="dc${ds===t?' today':''}${ds===S.sel?' sel':''}" data-a="dsel" data-id="${ds}"><b>${d}</b><div class="dots">${a.slice(0,4).map(x=>`<i class="${x.type==='task'?'tk':''}${cf.has(x.id)?' cx':''}" style="background:${cm(x.committee)?.color||'#889'}"></i>`).join('')}${a.length>4?`<small>+${a.length-4}</small>`:''}</div></div>`}
+ const sel=S.sel&&S.sel.startsWith(pre)?(by[S.sel]||[]).sort(cmp):null;
+ return `<div class="row" style="justify-content:space-between"><button class="btn alt" data-a="mprev">Anterior</button><h2 style="margin:0;text-transform:capitalize">${new Date(y,m,1).toLocaleDateString('es-CO',{month:'long',year:'numeric'})}</h2><button class="btn alt" data-a="mnext">Siguiente</button></div><div class="row"><button class="btn alt" data-a="mtoday">Hoy</button>${db.c.map(x=>`<span class="chip" style="--c:${x.color}">${esc(x.name)}</span>`).join('')}</div><div class="cal">${['L','M','M','J','V','S','D'].map(x=>`<div class="wd">${x}</div>`).join('')}${cells}</div><p class="meta">Círculo: evento. Cuadrado: tarea con fecha. Borde rojo: cruce de horario.</p>`+(sel?`<h2 class="day">${esc(fd(S.sel))}</h2>${list(sel,'Nada este día.')}<div class="row"><button class="btn" data-a="newday">Nuevo evento este día</button></div>`:'<p class="empty">Toca un día para ver su detalle.</p>')}
+const PM={on:false,st:{}};
+const mmss=x=>String(Math.floor(Math.abs(x)/60)).padStart(2,'0')+':'+String(Math.abs(x)%60).padStart(2,'0');
+function pmStart(id){const i=get(id),f=i.f||{},cb=db.b.find(b=>nz(b.ref)===nz(i.cita||'#')),sl=[{n:'Inicio',t:[i.title,i.tema&&'Tema: '+i.tema,i.cita&&((cb?'“'+cb.text+'”\n':'')+i.cita)].filter(Boolean).join('\n\n')}];
+ SEC.forEach(([k,n])=>{if(PT(f[k]).trim()&&(k!=='alab'||i.alabOn!==false))sl.push({n,t:f[k],h:1})});
+ Object.assign(PM,{on:true,sid:id,sl,ix:0,fs:db.cfg.pmfs||28,light:!!db.cfg.pmlight,min:db.cfg.pmin||30,run:false,el:0,st:{}});clearInterval(PM.t);$('#dlg').close();pmRender();(async()=>{try{PM.wl=await navigator.wakeLock?.request('screen')}catch(e){}})()}
+function pmRender(){let el=$('#pm');if(!el){el=document.createElement('div');el.id='pm';document.body.appendChild(el)}el.className=PM.light?'light':'';const s=PM.sl[PM.ix];
+ el.innerHTML=`<div class="pmh">${PM.sl.map((x,k)=>`<button class="btn ${k===PM.ix?'':'alt'}" data-a="pmgo" data-id="${k}">${x.n}</button>`).join('')}</div><div class="pmb" id="pmb" style="font-size:${PM.fs}px">${s.h?RH(s.t):s.t.split(/\n+/).filter(x=>x.trim()).map((p,k)=>`<p class="${/^[“"].+[”"]\s*\(.+\)$/.test(p.trim())||(PM.ix===0&&k>0&&/^[“"]/.test(p.trim()))?'pmq':''}" style="margin:0 0 .7em${PM.ix===0&&k===0?';font-size:1.3em;font-weight:700':''}">${esc(p)}</p>`).join('')}</div><div class="pmf"><span id="pmt"></span><span><button class="btn alt" data-a="pmfs" data-id="-2">A-</button> <button class="btn alt" data-a="pmfs" data-id="2">A+</button> <button class="btn alt" data-a="pmth">Contraste</button> <button class="btn" data-a="pmrun">${PM.run?'Pausar':'Iniciar tiempo'}</button> Min <input id="pmmin" type="number" min="1" value="${PM.min}" style="width:62px"></span><span><button class="btn alt" data-a="pmgo" data-id="${PM.ix-1}">Anterior</button> <button class="btn" data-a="pmgo" data-id="${PM.ix+1}">Siguiente</button> <button class="btn red" data-a="pmx">Salir</button></span></div>`;pmT()}
+function pmT(){const e=$('#pmt');if(!e)return;const r=PM.min*60-PM.el,col=r<0?'#ff6b5e':r<300?'#f2a541':'inherit';e.innerHTML=`<b style="color:${col}">${r<0?'+':''}${mmss(r)}</b> ${r<0?'de más':'restantes'}. Esta parte: ${mmss(PM.st[PM.ix]||0)}`}
+document.addEventListener('keydown',e=>{if(!PM.on||e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'||e.key==='PageDown')A.pmgo(PM.ix+1);else if(e.key==='ArrowLeft'||e.key==='PageUp')A.pmgo(PM.ix-1);else if(e.key==='Escape')A.pmx()});
+const nextNum=(com,date,self)=>String(db.i.filter(x=>x.type==='acta'&&x.committee===com&&(x.date||'').slice(0,4)===(date||'').slice(0,4)&&x.id!==self).length+1).padStart(3,'0');
+const attRows=()=>ED.att.map((a,k)=>`<div class="rw"><input data-l="att" data-i="${k}" data-f="n" value="${esc(a.n)}" placeholder="Nombre"><input data-l="att" data-i="${k}" data-f="cg" value="${esc(a.cg||'')}" placeholder="Cargo"><select data-l="att" data-i="${k}" data-f="st">${['Presente','Ausente','Excusa'].map(x=>`<option ${a.st===x?'selected':''}>${x}</option>`).join('')}</select><button type="button" class="btn alt mic" data-a="adel" data-id="att:${k}">Quitar</button></div>`).join('')||'<p class="empty">Agrega a los asistentes.</p>';
+const acRows=()=>ED.ac.map((a,k)=>`<div class="rw ac"><textarea rows="2" data-l="ac" data-i="${k}" data-f="t" placeholder="Acuerdo o compromiso">${esc(a.t)}</textarea><input data-l="ac" data-i="${k}" data-f="r" value="${esc(a.r||'')}" placeholder="Responsable"><input type="date" data-l="ac" data-i="${k}" data-f="d" value="${esc(a.d||'')}"><button type="button" class="btn alt mic" data-a="adel" data-id="ac:${k}">Quitar</button></div>`).join('')||'<p class="empty">Aún no hay acuerdos.</p>';
+const arefresh=()=>{$('#att-l').innerHTML=attRows();$('#ac-l').innerHTML=acRows()};
+const ORDEN=HM+'<ol><li>Verificación de asistentes y quórum</li><li>Lectura y aprobación del acta anterior</li><li>Desarrollo de los temas</li><li>Proposiciones y varios</li><li>Cierre y oración final</li></ol>';
+function aedit(id,pre){const com0=(pre&&pre.committee)||S.com,pv=db.i.filter(x=>x.type==='acta'&&x.committee===com0&&x.id!==id).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
+ const i=id?get(id):{type:'acta',title:'',date:TD(),time:'',tend:'',place:'',committee:S.com,kind:'Ordinaria',asunto:'',preside:pv?.preside||'',secre:pv?.secre||'',status:'Borrador',att:(pv?pv.att.map(a=>({...a,st:'Presente'})):[]),ac:[],f:{orden:ORDEN},next:{},links:[],tags:[],...pre},f=i.f||{},v=k=>esc(i[k]||'');
+ Object.assign(ED,{it:i,lock:true,att:(i.att||[]).map(a=>({...a})),ac:(i.ac||[]).map(a=>({...a})),links:[...(i.links||[])]});
+ const rb=(k,n,m)=>`<div class="lb"><div class="sh">${n} <button type="button" class="btn alt mic" data-a="mic" data-id="a-${k}">Dictar</button></div><div class="rte" id="a-${k}" contenteditable="true" data-ph="Escribe o dicta aquí…" style="min-height:${m}px">${RH(f[k]||'')}</div></div>`;
+ $('#dlg').innerHTML=`<h2 style="margin-top:0">${id?'Editar':'Nueva'} acta de reunión</h2>
+ <div class="row"><div style="flex:1"><label>N.° de acta<input id="a-num" value="${esc(i.num||nextNum(i.committee,i.date,id))}"></label></div><div style="flex:2"><label>Comité<select id="a-com">${copt(i.committee)}</select></label></div><div style="flex:1"><label>Tipo<select id="a-kind">${['Ordinaria','Extraordinaria'].map(x=>`<option ${i.kind===x?'selected':''}>${x}</option>`).join('')}</select></label></div></div>
+ <div class="row"><div style="flex:1"><label>Fecha<input id="a-date" type="date" value="${v('date')}"></label></div><div style="flex:1"><label>Hora de inicio<input id="a-time" type="time" value="${v('time')}"></label></div><div style="flex:1"><label>Hora de cierre<input id="a-tend" type="time" value="${v('tend')}"></label></div></div>
+ <label>Lugar<input id="a-place" value="${v('place')}"></label><label>Asunto o motivo de la reunión<input id="a-asunto" value="${v('asunto')}"></label>
+ <div class="row"><div style="flex:1"><label>Preside<input id="a-preside" value="${v('preside')}"></label></div><div style="flex:1"><label>Secretario(a)<input id="a-secre" value="${v('secre')}"></label></div><div style="flex:1"><label>Estado<select id="a-status">${['Borrador','Aprobada'].map(x=>`<option ${i.status===x?'selected':''}>${x}</option>`).join('')}</select></label></div></div>
+ <h2 style="font-size:15px">Asistentes</h2><div id="att-l">${attRows()}</div><div class="row"><button type="button" class="btn alt" data-a="aadd" data-id="att">Agregar asistente</button><button type="button" class="btn alt" data-a="aprev">Traer asistentes del acta anterior</button></div>
+ ${tbar()}${rb('orden','Orden del día',110)}${rb('desa','Desarrollo de la reunión',220)}
+ <h2 style="font-size:15px">Acuerdos y compromisos</h2><div id="ac-l">${acRows()}</div><div class="row"><button type="button" class="btn alt" data-a="aadd" data-id="ac">Agregar acuerdo</button><label style="margin:0"><input type="checkbox" id="a-tk" checked> Crear tareas de seguimiento al guardar</label></div>
+ ${rb('prop','Proposiciones y varios',90)}${rb('cierre','Cierre',90)}
+ <h2 style="font-size:15px">Próxima reunión</h2><div class="row"><div style="flex:1"><label>Fecha<input id="a-nd" type="date" value="${esc((i.next||{}).date||'')}"></label></div><div style="flex:1"><label>Hora<input id="a-nt" type="time" value="${esc((i.next||{}).time||'')}"></label></div></div>${(i.next||{}).eid?'<p class="meta">Ya existe un evento en la agenda para esta reunión.</p>':'<label style="margin:0"><input type="checkbox" id="a-ne" checked> Crear evento en la agenda</label>'}
+ <div id="xb" class="warn" hidden>¿Salir sin guardar los cambios? <button class="btn red" data-a="exit">Sí, salir</button> <button class="btn alt" data-a="stay">Seguir editando</button></div>
+ <div class="row" style="margin-top:14px;position:sticky;bottom:-18px;background:#fff;padding:8px 0"><button class="btn" data-a="asave">Guardar</button><button class="btn" style="background:var(--amb);color:var(--navy)" data-a="asavepdf">Guardar y exportar PDF</button><button class="btn alt" data-a="close">Cancelar</button></div>`;
+ if(!$('#dlg').open)$('#dlg').showModal()}
+function asave(){const g=s=>$(s)?.value??'',date=g('#a-date');if(!date){toast('Indica la fecha de la reunión');return null}
+ const com=g('#a-com'),it={...ED.it,date,time:g('#a-time'),tend:g('#a-tend'),place:g('#a-place').trim(),committee:com,kind:g('#a-kind'),asunto:g('#a-asunto').trim(),preside:g('#a-preside').trim(),secre:g('#a-secre').trim(),status:g('#a-status'),num:g('#a-num').trim()||nextNum(com,date,ED.it.id),att:ED.att.filter(a=>a.n.trim()),ac:ED.ac.filter(a=>a.t.trim()),f:{orden:ser($('#a-orden')),desa:ser($('#a-desa')),prop:ser($('#a-prop')),cierre:ser($('#a-cierre'))},next:{...(ED.it.next||{}),date:g('#a-nd'),time:g('#a-nt')}};
+ it.title='Acta N.° '+it.num+' de '+date.slice(0,4);
+ it.body=[it.asunto,...Object.values(it.f).map(PT),...it.ac.map(a=>a.t+' '+(a.r||'')),...it.att.map(a=>a.n)].join('\n').replace(/\n{3,}/g,'\n\n').trim();
+ const r=put(it),cn=cm(com)?.name||'';
+ if($('#a-tk')?.checked)r.ac.forEach(a=>{if(!a.tid){const t=put({type:'task',title:a.t.slice(0,90),body:'Acuerdo del '+r.title+(a.r?'. Responsable: '+a.r:''),committee:com,date:a.d||'',done:false,parent:'',links:[r.id],tags:[]});a.tid=t.id}});
+ if($('#a-ne')?.checked&&r.next.date&&!r.next.eid){const e=put({type:'event',title:'Reunión '+(cn||'de comité'),date:r.next.date,time:r.next.time||'',place:r.place,committee:com,body:'',links:[r.id],tags:[]});r.next.eid=e.id}
+ save();ED.lock=false;render();return r}
+const rsec=(i,k,n)=>PT(i.f[k]).trim()?`<h2 style="font-size:15px">${n}</h2><div class="body rt">${RH(i.f[k])}</div>`:'';
+function abody(i){const at=i.att||[],pr=at.filter(a=>a.st==='Presente').length,L=fd;
+ return `<div class="body" style="margin-top:10px"><b>${esc(i.kind||'')}</b>: ${esc(L(i.date))}${i.time?', de '+esc(i.time)+(i.tend?' a '+esc(i.tend):''):''}${i.place?'\nLugar: '+esc(i.place):''}${i.asunto?'\nAsunto: '+esc(i.asunto):''}${i.preside?'\nPreside: '+esc(i.preside):''}${i.secre?'\nSecretario(a): '+esc(i.secre):''}</div>`+
+ (at.length?`<h2 style="font-size:15px">Asistentes (${pr} de ${at.length})</h2>`+at.map(a=>`<div class="rl" style="cursor:default"><span style="flex:1"><b>${esc(a.n)}</b> ${esc(a.cg||'')}</span><small>${a.st}</small></div>`).join(''):'')+
+ rsec(i,'orden','Orden del día')+rsec(i,'desa','Desarrollo de la reunión')+
+ ((i.ac||[]).length?`<h2 style="font-size:15px">Acuerdos y compromisos</h2>`+i.ac.map((a,k)=>`<div class="rl" data-a="open" data-id="${a.tid||i.id}" style="align-items:flex-start"><span style="flex:1">${k+1}. ${esc(a.t)}<br><small>${a.r?'Responsable: '+esc(a.r):''}${a.d?' - Fecha límite: '+esc(L(a.d)):''}</small></span><small>${a.tid&&get(a.tid)?.done?'Cumplido':'Pendiente'}</small></div>`).join(''):'')+
+ rsec(i,'prop','Proposiciones y varios')+rsec(i,'cierre','Cierre')+(i.next?.date?`<h2 style="font-size:15px">Próxima reunión</h2><div class="body">${esc(L(i.next.date))}${i.next.time?' a las '+esc(i.next.time):''}</div>`:'')}
+function printActa(id){const i=get(id);if(!i)return;const c=cm(i.committee),f=i.f||{},at=i.att||[],pr=at.filter(a=>a.st==='Presente').length,
+ L=d=>d?new Date(d+'T12:00').toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'',
+ sec=(n,b)=>b?`<section><h2>${n}</h2>${b}</section>`:'',R=k=>PT(f[k]).trim()?RH(f[k]):'',
+ info=[['Fecha',L(i.date)],['Hora',i.time?i.time+(i.tend?' a '+i.tend:''):''],['Lugar',i.place],['Tipo de reunión',i.kind],['Preside',i.preside],['Secretario(a)',i.secre]].filter(x=>x[1]),
+ top=[db.cfg.sede,c&&c.name].filter(Boolean).join(' - ');
+ const cl=R('cierre')+(i.tend?`<p>Se da por terminada la reunión a las ${esc(i.tend)}.</p>`:'')+(i.next?.date?`<p>La próxima reunión se realizará el ${esc(L(i.next.date))}${i.next.time?' a las '+esc(i.next.time):''}.</p>`:'');
+ const body=sec('Datos de la reunión',`<table class="inf">${info.map(x=>`<tr><th>${x[0]}</th><td>${esc(x[1])}</td></tr>`).join('')}</table>`)+
+ sec('Asistentes',at.length?`<table><tr><th>N.°</th><th>Nombre</th><th>Cargo</th><th>Asistencia</th></tr>${at.map((a,k)=>`<tr><td class="c">${k+1}</td><td>${esc(a.n)}</td><td>${esc(a.cg||'')}</td><td class="c">${a.st}</td></tr>`).join('')}</table><p style="text-indent:0;text-align:center;font-size:10.5pt;color:#555">Asistieron ${pr} de ${at.length} miembros convocados.</p>`:'')+
+ sec('Orden del día',R('orden'))+sec('Desarrollo de la reunión',R('desa'))+
+ sec('Acuerdos y compromisos',(i.ac||[]).length?`<table><tr><th>N.°</th><th>Acuerdo o compromiso</th><th>Responsable</th><th>Fecha límite</th></tr>${i.ac.map((a,k)=>`<tr><td class="c">${k+1}</td><td>${esc(a.t)}</td><td>${esc(a.r||'')}</td><td class="c">${a.d?esc(fd(a.d)):''}</td></tr>`).join('')}</table>`:'')+
+ sec('Proposiciones y varios',R('prop'))+sec('Cierre',cl)+
+ `<div class="firmas"><div><div class="ln"></div><b>${esc(i.preside||' ')}</b><br>Presidente(a)</div><div><div class="ln"></div><b>${esc(i.secre||' ')}</b><br>Secretario(a)</div></div>`;
+ const h=`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(i.title)}</title><style>
+${PCSS}</style></head><body><header>${top?`<div class="sede">${esc(top)}</div>`:''}<div class="meta" style="margin-top:.4cm">ACTA DE REUNIÓN</div><h1>${esc(i.title)}</h1><div class="orn">✦</div>${i.asunto?`<div class="meta"><b>Asunto:</b> ${esc(i.asunto)}</div>`:''}${i.status!=='Aprobada'?'<div class="meta" style="color:#b9770e">Borrador pendiente de aprobación</div>':''}</header>${body}</body></html>`;
+ const w=window.open('','_blank');if(!w){toast('Permite las ventanas emergentes para exportar');return}w.document.open();w.document.write(h);w.document.close();setTimeout(()=>{w.focus();w.print()},500)}
+const CLOUD=window.CLOUD={configured:false,signIn(){toast('La nube no está configurada')},signOut(){}};
+const CL={tx:null,user:null,pushed:{},st:'Solo local',last:0,busy:false,again:false,mj:null};let CT;
+function tomb(k){db.dl.push({k,u:Date.now()});db.dl=db.dl.filter(t=>Date.now()-t.u<90*864e5)}
+const hasLocalCfg=()=>!!localStorage.getItem('cc_fbcfg');
+function cloudBox(){if(!CLOUD.configured)return '<b>La nube aún no está configurada.</b> Tu información se guarda solo en este dispositivo.<br><small>Pega aquí el bloque <b>firebaseConfig</b> que te muestra Firebase (Configuración del proyecto, Tus apps) y toca Guardar. No necesitas editar ningún archivo.</small><textarea id="cfg-t" rows="6" style="width:100%;margin-top:6px;font:12px ui-monospace,monospace" placeholder="const firebaseConfig = {\n  apiKey: &quot;...&quot;,\n  authDomain: &quot;...&quot;,\n  projectId: &quot;...&quot;,\n  ...\n};"></textarea><div class="row"><button class="btn" data-a="cfgsave">Guardar configuración</button></div>';
+ if(!CL.user)return `<b>Inicia sesión para guardar y sincronizar tus datos en la nube.</b><div class="row"><button class="btn" data-a="cin">Iniciar sesión con Google</button>${hasLocalCfg()?'<button class="btn alt" data-a="cfgclear">Quitar configuración</button>':''}</div>`;
+ return `<b>Sesión:</b> ${esc(CL.user.email||CL.user.name||'')}<br><b>Estado:</b> ${esc(CL.st)}${CL.last?'<br><small>Última sincronización: '+new Date(CL.last).toLocaleTimeString('es-CO')+'</small>':''}<div class="row"><button class="btn" data-a="csync">Sincronizar ahora</button><button class="btn alt" data-a="cout">Cerrar sesión</button>${hasLocalCfg()?'<button class="btn alt" data-a="cfgclear">Quitar configuración</button>':''}</div>`}
+function cstat(t){CL.st=t;const b=$('#cs');if(b)b.textContent=!CLOUD.configured?'Solo local':!CL.user?'Nube: iniciar sesión':/^Sincronizado/.test(t)?'Nube: al día':/^(Sin conexión|Pendiente)/.test(t)?'Nube: pendiente':'Nube: '+t.toLowerCase();const x=$('#cl-box');if(x)x.innerHTML=cloudBox()}
+function recs(){const m={};db.i.forEach(x=>m['i:'+x.id]={u:x.updated||1,o:x});db.b.forEach(x=>m['b:'+x.id]={u:x.u||1,o:x});db.tp.forEach(x=>m['t:'+x.id]={u:x.u||1,o:x});db.c.forEach(x=>m['c:'+x.id]={u:x.u||1,o:x});return m}
+const cpersist=()=>{try{localStorage.setItem('cc_pushed_'+CL.user.uid,JSON.stringify(CL.pushed))}catch(e){}};
+const wait=p=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('t')),8000))]);
+async function cpush(){if(!CL.tx||!CL.user)return;if(CL.busy){CL.again=true;return}CL.busy=true;
+ try{const r=recs();for(const [k,v] of Object.entries(r)){if((CL.pushed[k]||0)<v.u){await wait(CL.tx.set(k,{j:JSON.stringify(v.o),u:v.u,d:false}));CL.pushed[k]=v.u}}
+  for(const t of db.dl){if(!r[t.k]&&(CL.pushed[t.k]||0)<t.u){await wait(CL.tx.set(t.k,{j:'',u:t.u,d:true}));CL.pushed[t.k]=t.u}}
+  const mj=JSON.stringify({cfg:db.cfg,s:db.s});if(mj!==CL.mj){await wait(CL.tx.set('m:main',{j:mj,u:Date.now(),d:false}));CL.mj=mj}
+  cpersist();CL.last=Date.now();cstat('Sincronizado a las '+new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}))}
+ catch(e){cstat('Sin conexión: se enviará cuando haya internet')}
+ CL.busy=false;if(CL.again){CL.again=false;cpush()}}
+function csched(){if(!CL.user||!CL.tx)return;clearTimeout(CT);CT=setTimeout(cpush,1200);cstat('Pendiente de enviar')}
+function reid(kd,old){let nw;const bump=o=>{o.updated=Date.now()};
+ if(kd==='i'){const x=db.i.find(i=>i.id===old),ty=x.type;do{nw=T[ty][0]+'-'+String(db.s[ty]=(db.s[ty]||0)+1).padStart(3,'0')}while(db.i.some(i=>i.id===nw)||CL.pushed['i:'+nw]);x.id=nw;bump(x);
+  db.i.forEach(o=>{let c=0;if((o.links||[]).includes(old)){o.links=o.links.map(k=>k===old?nw:k);c=1}if(o.parent===old){o.parent=nw;c=1}(o.ac||[]).forEach(a=>{if(a.tid===old){a.tid=nw;c=1}});if(o.next&&o.next.eid===old){o.next.eid=nw;c=1}if(c)bump(o)})}
+ else if(kd==='b'){const x=db.b.find(b=>b.id===old);do{nw='B-'+String(db.s.cite=(db.s.cite||0)+1).padStart(3,'0')}while(db.b.some(b=>b.id===nw)||CL.pushed['b:'+nw]);x.id=nw;x.u=Date.now();db.i.forEach(o=>{if((o.cites||[]).includes(old)){o.cites=o.cites.map(k=>k===old?nw:k);bump(o)}})}
+ else if(kd==='t'){const x=db.tp.find(t=>t.id===old);do{nw='U-'+(db.s.tpl=(db.s.tpl||0)+1)}while(db.tp.some(t=>t.id===nw)||CL.pushed['t:'+nw]);x.id=nw;x.u=Date.now()}
+ return nw}
+function cbump(kd,id){const n=+String(id).split('-')[1]||0;if(kd==='i'){const ty=Object.keys(T).find(t=>T[t][0]===id[0]);if(ty)db.s[ty]=Math.max(db.s[ty]||0,n)}else if(kd==='b')db.s.cite=Math.max(db.s.cite||0,n);else if(kd==='t')db.s.tpl=Math.max(db.s.tpl||0,+String(id).slice(2)||0)}
+function capply(list){let ch=false;
+ for(const {k,rec} of list){CL.pushed[k]=Math.max(CL.pushed[k]||0,0)}
+ for(const {k,rec} of list){
+  if(k==='m:main'){try{const m=JSON.parse(rec.j);db.cfg={...m.cfg,...db.cfg};Object.keys(m.s||{}).forEach(t=>{db.s[t]=Math.max(db.s[t]||0,m.s[t])});CL.mj=null}catch(e){}continue}
+  const kd=k[0],id=k.slice(2),arr={i:db.i,b:db.b,t:db.tp,c:db.c}[kd];if(!arr)continue;
+  const ix=arr.findIndex(x=>x.id===id),loc=arr[ix],lu=loc?((kd==='i'?loc.updated:loc.u)||1):0;
+  if(rec.d){CL.pushed[k]=Math.max(CL.pushed[k]||0,rec.u);if(loc&&lu<=rec.u){arr.splice(ix,1);ch=true}continue}
+  let o;try{o=JSON.parse(rec.j)}catch(e){continue}
+  if(loc){const col=kd==='i'?loc.created!==o.created:kd==='b'?(loc.ref!==o.ref||loc.text!==o.text):kd==='t'?loc.n!==o.n:false;
+   if(col){CL.pushed[k]=rec.u;reid(kd,id);arr.push(o);cbump(kd,id);ch=true;continue}
+   CL.pushed[k]=Math.max(CL.pushed[k]||0,rec.u);if(lu>=rec.u)continue;arr[ix]=o;ch=true}
+  else{CL.pushed[k]=Math.max(CL.pushed[k]||0,rec.u);arr.push(o);cbump(kd,id);ch=true}}
+ return ch}
+function cloudUser(u,tx){if(CL.unsub){CL.unsub();CL.unsub=null}CL.tx=tx;CL.user=u;
+ if(!u){cstat('Sin sesión');return}
+ const ow=localStorage.getItem('cc_owner');if(ow&&ow!==u.uid){try{localStorage.setItem('cc_backup_'+ow,JSON.stringify(db))}catch(e){}db={c:[],i:[],l:[],s:{note:0,event:0,project:0,task:0},b:[],cfg:{},tp:[],dl:[]};save();render();toast('Cambiaste de cuenta: se cargaron los datos de esta cuenta')}
+ localStorage.setItem('cc_owner',u.uid);
+ try{CL.pushed=JSON.parse(localStorage.getItem('cc_pushed_'+u.uid))||{}}catch(e){CL.pushed={}}CL.mj=null;
+ cstat('Conectando…');
+ CL.unsub=tx.onSnap(list=>{if(capply(list)){save();render()}cpush()},e=>cstat('Sin conexión: '+(e&&e.code||'error')))}
+window.cloudUser=cloudUser;
+const ATP=['Anécdota','Ilustración','Testimonio','Dato histórico','Cita de autor'];
+function anecList(){const q=(S.aq||'').toLowerCase(),a=db.i.filter(i=>i.type==='anec'&&(!S.at||i.tipo===S.at)&&(!q||[i.title,i.body,i.fuente,i.tipo,(i.tags||[]).join(' ')].join(' ').toLowerCase().includes(q))).sort((x,y)=>y.updated-x.updated);return a.length?a.map(i=>card(i)).join(''):'<p class="empty">No hay anécdotas ni ilustraciones. Toca "Nueva anécdota" o guarda un texto seleccionado desde una prédica.</p>'}
+function anr(){const e=$('#an-r');if(!e)return;const q=($('#an-q')?.value||'').toLowerCase(),a=db.i.filter(i=>i.type==='anec'&&(!q||[i.title,i.body,i.fuente,i.tipo,(i.tags||[]).join(' ')].join(' ').toLowerCase().includes(q))).sort((x,y)=>y.updated-x.updated).slice(0,8);
+ e.innerHTML=a.map(x=>`<div class="rl" style="align-items:flex-start;cursor:default"><span style="flex:1"><b>${esc(x.title)}</b> <small>${esc(x.tipo||'')}</small><br><small>${esc((x.body||'').slice(0,110))}</small></span><button type="button" class="btn alt mic" data-a="ains" data-id="${x.id}">Insertar</button></div>`).join('')||'<p class="empty">No hay anécdotas guardadas que coincidan.</p>'}
+const hsec=i=>(i.hist||[]).length?`<h2 style="font-size:15px">Historial de predicación (${i.hist.length})</h2>`+i.hist.map((h,k)=>`<div class="rl" style="cursor:default;align-items:flex-start"><span style="flex:1"><b>${esc(fd(h.d))}</b>${h.s?' en '+esc(h.s):''}${h.m?' ('+h.m+' min)':''}${h.n?'<br><small>'+esc(h.n)+'</small>':''}</span><button class="btn alt mic" data-a="hdel" data-id="${i.id}:${k}">Quitar</button></div>`).join(''):'';
+function hform(id){const x=get(id);ED.lock=false;ED.hid=id;$('#dlg').innerHTML=`<h2 style="margin-top:0">Registrar predicación</h2><p class="meta">${esc(x.title)}</p><div class="row"><div style="flex:1"><label>Fecha<input id="h-d" type="date" value="${TD()}"></label></div><div style="flex:1"><label>Duración (min)<input id="h-m" type="number" min="1" value="${PM.sid===id&&PM.el>0?Math.max(1,Math.round(PM.el/60)):''}"></label></div></div><label>Sede o lugar<input id="h-s" value="${esc(x.sede||db.cfg.sede||'')}"></label><div id="hw"></div><label>Observaciones (respuesta de la congregación, ajustes, qué mejorar)<textarea id="h-n" class="ruled" rows="3"></textarea></label><div class="row" style="margin-top:14px"><button class="btn" data-a="hsave">Guardar</button><button class="btn alt" data-a="close">Cancelar</button></div>`;hwarn();if(!$('#dlg').open)$('#dlg').showModal()}
+function hwarn(){const x=get(ED.hid),s=($('#h-s')?.value||'').trim().toLowerCase(),w=s&&x?(x.hist||[]).filter(h=>(h.s||'').trim().toLowerCase()===s):[];if($('#hw'))$('#hw').innerHTML=w.length?`<div class="warn">Ya la predicaste en esta sede: ${w.map(h=>esc(fd(h.d))).join(', ')}.</div>`:''}
+const histRows=(q=(S.hq||'').toLowerCase())=>db.i.filter(i=>i.type==='sermon').flatMap(x=>(x.hist||[]).map(h=>({x,h}))).filter(({x,h})=>!q||(x.title+' '+(h.s||'')+' '+h.d+' '+(h.n||'')).toLowerCase().includes(q)).sort((a,b)=>b.h.d.localeCompare(a.h.d));
+function histList(){const r=histRows();if(!r.length)return '<p class="empty">Aún no hay predicaciones registradas. Abre una prédica y toca "Registrar predicación".</p>';const se={};r.forEach(({h})=>{const k=h.s||'Sin sede';se[k]=(se[k]||0)+1});
+ return `<p class="meta">${r.length} predicación(es). ${Object.entries(se).map(([k,v])=>esc(k)+': '+v).join('. ')}</p>`+r.map(({x,h})=>`<div class="rl" data-a="open" data-id="${x.id}" style="align-items:flex-start"><span style="flex:1"><b>${esc(x.title)}</b><br><small>${esc(fd(h.d))}${h.s?' - '+esc(h.s):''}${h.m?' - '+h.m+' min':''}${x.cita?' - '+esc(x.cita):''}${h.n?'<br>'+esc(h.n):''}</small></span></div>`).join('')}
+function printHist(){const r=histRows('');if(!r.length){toast('Aún no hay predicaciones registradas');return}
+ const L=d=>new Date(d+'T12:00').toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'}),se={};r.forEach(({h})=>{const k=h.s||'Sin sede';se[k]=(se[k]||0)+1});
+ const h=`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Historial de predicaciones</title><style>
+${PCSS}</style></head><body><header>${db.cfg.sede?`<div class="sede">${esc(db.cfg.sede)}</div>`:''}<h1>Historial de predicaciones</h1><div class="orn">✦</div><div class="meta">${r.length} predicación(es). ${esc(Object.entries(se).map(([k,v])=>k+': '+v).join('. '))}</div><div class="meta">Generado el ${esc(L(TD()))}</div></header><section><table><tr><th>Fecha</th><th>Título</th><th>Cita central</th><th>Sede</th><th>Min</th><th>Observaciones</th></tr>${r.map(({x,h})=>`<tr><td>${esc(L(h.d))}</td><td>${esc(x.title)}</td><td>${esc(x.cita||'')}</td><td>${esc(h.s||'')}</td><td class="c">${h.m||''}</td><td>${esc(h.n||'')}</td></tr>`).join('')}</table></section></body></html>`;
+ const w=window.open('','_blank');if(!w){toast('Permite las ventanas emergentes para exportar');return}w.document.open();w.document.write(h);w.document.close();setTimeout(()=>{w.focus();w.print()},500)}
+function printCom(cid){const c=cm(cid);if(!c)return;const t=TD(),L=d=>d?new Date(d+'T12:00').toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'',
+ P=x=>String(x||'').split(/\n+/).map(y=>y.trim()).filter(Boolean).map(y=>`<p>${esc(y)}</p>`).join(''),sec=(n,b)=>b?`<section><h2>${n}</h2>${b}</section>`:'',
+ mine=ty=>db.i.filter(x=>x.committee===cid&&x.type===ty).sort(cmp),ps=mine('project'),ev=mine('event'),up=ev.filter(x=>x.date>=t),pa=ev.filter(x=>x.date<t).reverse(),pend=mine('task').filter(x=>!x.done&&!x.parent);
+ if(!ps.length&&!ev.length&&!pend.length){toast('Este comité aún no tiene proyectos ni eventos');return}
+ const evl=a=>a.map(x=>`<p class="t"><b>${esc(fd(x.date))}${x.time?' a las '+esc(x.time):''}</b>: ${esc(x.title)}${x.place?' ('+esc(x.place)+')':''}</p>`+(x.rich?`<div class="t2">${RH(x.rich)}</div>`:x.body?`<p class="t" style="font-size:11pt;color:#444">${esc(x.body)}</p>`:'')).join('');
+ const pj=ps.map(p=>{const ts=db.i.filter(x=>x.parent===p.id).sort(cmp),d=ts.filter(x=>x.done).length;
+  return `<div style="break-inside:avoid-page"><h3>${esc(p.title)}</h3><p class="ml">${esc(p.status||'')}${p.date?'. Inicio: '+esc(fd(p.date)):''}${p.end?'. Fin previsto: '+esc(fd(p.end)):''}${ts.length?`. Avance: ${d} de ${ts.length} tareas (${Math.round(d/ts.length*100)}%)`:''}</p>${p.rich?RH(p.rich):P(p.body)}${ts.map(x=>`<p class="t">${x.done?'☑':'☐'} ${esc(x.title)}${x.date?' (vence '+esc(fd(x.date))+')':''}</p>`).join('')}</div>`}).join('');
+ const body=sec('Proyectos y programas',pj)+sec('Próximos eventos',evl(up))+sec('Tareas pendientes',pend.map(x=>`<p class="t">☐ ${esc(x.title)}${x.date?' (vence '+esc(fd(x.date))+')':''}</p>`).join(''))+sec('Eventos realizados',evl(pa));
+ const stat=[ps.length&&`${ps.length} proyecto(s)`,up.length&&`${up.length} evento(s) próximo(s)`,pa.length&&`${pa.length} realizado(s)`].filter(Boolean).join('. ');
+ const h=`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Resumen ${esc(c.name)}</title><style>
+${PCSS}h3{text-align:center;font-size:13pt;color:#22335b;margin:.55cm 0 .1cm;break-after:avoid}p.ml{text-indent:0;text-align:center;font-size:10.5pt;color:#555}</style></head><body><header>${db.cfg.sede?`<div class="sede">${esc(db.cfg.sede)}</div>`:''}<div class="meta" style="margin-top:.4cm">RESUMEN DEL COMITÉ</div><h1>${esc(c.name)}</h1><div class="orn">✦</div><div class="meta">${esc(stat)}</div><div class="meta">Generado el ${esc(L(t))}</div></header>${body}</body></html>`;
+ const w=window.open('','_blank');if(!w){toast('Permite las ventanas emergentes para exportar');return}w.document.open();w.document.write(h);w.document.close();setTimeout(()=>{w.focus();w.print()},500)}
+function printItem(id){const i=get(id);if(!i)return;const c=cm(i.committee),L=d=>d?new Date(d+'T12:00').toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'',
+ P=t=>String(t||'').split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join(''),
+ top=[db.cfg.sede,c&&c.name].filter(Boolean).join(' - '),sec=(n,b)=>b?`<section><h2>${n}</h2>${b}</section>`:'',meta=[];
+ let body=sec(i.type==='event'?'Detalle':'Descripción',i.rich?RH(i.rich):P(i.body));
+ if(i.type==='project'){const ts=db.i.filter(t=>t.parent===id).sort(cmp),d=ts.filter(t=>t.done).length;
+  meta.push('<b>Estado:</b> '+esc(i.status||''));if(i.date)meta.push('<b>Inicio:</b> '+esc(L(i.date)));if(i.end)meta.push('<b>Fin previsto:</b> '+esc(L(i.end)));if(ts.length)meta.push(`<b>Avance:</b> ${d} de ${ts.length} tareas (${Math.round(d/ts.length*100)}%)`);
+  body+=sec('Plan de trabajo',ts.map(t=>`<p class="t">${t.done?'☑':'☐'} ${esc(t.title)}${t.date?' (vence '+esc(fd(t.date))+')':''}</p>`).join(''))}
+ else{meta.push('<b>Fecha:</b> '+esc(L(i.date))+(i.time?' a las '+esc(i.time):''));if(i.place)meta.push('<b>Lugar:</b> '+esc(i.place))}
+ const rl=[...rel(i).keys()].map(get).filter(x=>x&&(x.type==='event'||x.type==='project')&&x.id!==id);
+ body+=sec('Registros relacionados',rl.map(x=>`<p class="t">${T[x.type][1]}: ${esc(x.title)}${x.date?' ('+esc(fd(x.date))+')':''}</p>`).join(''));
+ const h=`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(i.title)}</title><style>
+${PCSS}</style></head><body><header>${top?`<div class="sede">${esc(top)}</div>`:''}<div class="meta" style="margin-top:.4cm">${T[i.type][1].toUpperCase()}</div><h1>${esc(i.title)}</h1><div class="orn">✦</div>${meta.map(x=>`<div class="meta">${x}</div>`).join('')}</header>${body}</body></html>`;
+ const w=window.open('','_blank');if(!w){toast('Permite las ventanas emergentes para exportar');return}w.document.open();w.document.write(h);w.document.close();setTimeout(()=>{w.focus();w.print()},500)}
+function printSermon(id){const i=get(id);if(!i)return;const f=i.f||{},cb=db.b.find(b=>nz(b.ref)===nz(i.cita||'#')),
+ P=t=>isH(t)?RH(t):String(t||'').split(/\n+/).map(x=>x.trim()).filter(Boolean).map(p=>/^[“"].+[”"]\s*\(.+\)$/.test(p)?`<p class="q">${esc(p)}</p>`:`<p>${esc(p)}</p>`).join(''),
+ secs=SEC.filter(([k])=>PT(f[k]).trim()&&(k!=='alab'||i.alabOn!==false)).map(([k,n])=>`<section><h2>${n}</h2>${P(f[k])}</section>`).join(''),
+ dt=i.date?new Date(i.date+'T12:00').toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
+ const h=`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(i.title)}</title><style>
+${PCSS}
+</style></head><body><header>${i.sede?`<div class="sede">${esc(i.sede)}</div>`:''}<h1>${esc(i.title)}</h1><div class="orn">✦</div>${i.tema?`<div class="meta"><b>Tema:</b> ${esc(i.tema)}</div>`:''}<div class="meta">${esc(dt)}</div>${i.cita?`<div class="cc">${cb?'“'+esc(cb.text)+'”<br>':''}<b style="font-style:normal">${esc(i.cita)}</b></div>`:''}</header>${secs}</body></html>`;
+ const w=window.open('','_blank');if(!w){toast('Permite las ventanas emergentes para exportar');return}w.document.open();w.document.write(h);w.document.close();setTimeout(()=>{w.focus();w.print()},500)}
+const A={
+tab(i){S.tab=i;S.q='';S.cv='';$('#q').value='';render();scrollTo(0,0)},
+fab(){$('#fm').hidden=!$('#fm').hidden},
+new(t){$('#fm').hidden=true;edit('',t)},
+open(i){detail(i)},edit(i){edit(i)},close(){const x=$('#xb');if(ED.lock&&x){x.hidden=false;x.scrollIntoView({block:'center'});return}ED.lock=false;$('#dlg').close()},
+exit(){ED.lock=false;$('#dlg').close()},stay(){$('#xb').hidden=true},savef:saveForm,
+about(i){const x=get(i);edit('','note',{links:[i],committee:x.committee})},
+del(i){const x=get(i);if(!confirm('¿Eliminar "'+x.title+'"? Esta acción queda en la bitácora.'))return;db.i=db.i.filter(o=>o.id!==i);tomb('i:'+i);db.i.forEach(o=>{const n=(o.links||[]).length;o.links=(o.links||[]).filter(k=>k!==i);if(o.links.length!==n||o.parent===i)o.updated=Date.now();if(o.parent===i)o.parent=''});log('Eliminó',x);save();$('#dlg').close();render()},
+tgl(i,el){const t=get(i);t.done=el.checked;put(t);if($('#dlg').open)detail(S.cur);render()},
+addt(i){const v=$('#nt').value.trim();if(!v)return;put({type:'task',title:v,parent:i,committee:get(i).committee,date:'',done:false,links:[],tags:[],body:''});detail(i);render()},
+qnsave(){const b=$('#qn').value.trim();if(!b){toast('Escribe algo primero');return}put({type:'note',title:b.split('\n')[0].slice(0,70),body:b,committee:$('#qnc').value,date:TD(),links:[],tags:[]});render();toast('Apunte guardado')},
+addlink(i){if(!ED.links.includes(i))ED.links.push(i);$('#ls').innerHTML='';$('#f-ls').value='';updLinks();sugg()},
+rmlink(i){ED.links=ED.links.filter(k=>k!==i);updLinks();sugg()},
+past(){S.past=!S.past;render()},back(){S.cv='';render()},cv(i){S.cv=i;render()},
+addcom(){const v=$('#nc').value.trim();if(v&&!db.c.some(c=>c.name===v)){db.c.push({id:'c'+Date.now(),name:v,color:COL[db.c.length%COL.length],u:Date.now()});save();render()}},
+ipuc(){IPUC.forEach(n=>{if(!db.c.some(c=>c.name===n))db.c.push({id:'c'+Date.now()+Math.random().toString(36).slice(2,5),name:n,color:COL[db.c.length%COL.length],u:Date.now()})});save();render()},
+rencom(i){const c=cm(i),n=prompt('Nuevo nombre',c.name);if(n&&n.trim()){c.name=n.trim();c.u=Date.now();save();render()}},
+delcom(i){if(db.i.some(x=>x.committee===i)){toast('Tiene registros. Reasígnalos antes de eliminar.');return}if(confirm('¿Eliminar comité?')){db.c=db.c.filter(c=>c.id!==i);tomb('c:'+i);S.cv='';save();render()}},
+exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='cuaderno-comites-'+TD()+'.json';a.click()},
+pdf(i){const t=get(i).type;t==='sermon'?printSermon(i):t==='acta'?printActa(i):printItem(i)},cpdf(i){printCom(i)},
+cfgsave(){const t=$('#cfg-t').value,o={};['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'].forEach(k=>{const m=t.match(new RegExp(k+'["\']?\\s*[:=]\\s*["\']([^"\']+)["\']'));if(m)o[k]=m[1]});
+ if(!o.apiKey||!o.projectId||!o.appId){toast('No encontré los datos. Pega el bloque firebaseConfig completo.');return}if(!o.authDomain)o.authDomain=o.projectId+'.firebaseapp.com';localStorage.setItem('cc_fbcfg',JSON.stringify(o));location.reload()},
+cfgclear(){localStorage.removeItem('cc_fbcfg');location.reload()},cin(){CLOUD.signIn()},cout(){CLOUD.signOut();toast('Sesión cerrada. Tus datos siguen en este dispositivo.')},csync(){if(!CL.user){toast('Inicia sesión primero');return}cpush().then(()=>toast(CL.st))},
+hreg(i){hform(i)},hpdf(){printHist()},
+hsave(){const x=get(ED.hid),d=$('#h-d').value;if(!d){toast('Indica la fecha');return}const sd=$('#h-s').value.trim();x.hist=[...(x.hist||[]),{d,s:sd,n:$('#h-n').value.trim(),m:+$('#h-m').value||0}].sort((a,b)=>b.d.localeCompare(a.d));x.status='Predicada';if(sd)db.cfg.sede=sd;put(x);$('#dlg').close();render();toast('Predicación registrada')},
+hdel(i){const[id,k]=i.split(':'),x=get(id);x.hist.splice(+k,1);put(x);detail(id);render()},
+ains(i){const a=get(i),sec=$('#an-sec').value,ta=$('#s-'+sec);ta.insertAdjacentHTML('beforeend',RH(a.rich||a.body)+(a.fuente?`<p><i>${esc('('+a.fuente+')')}</i></p>`:''));if(!ED.links.includes(i))ED.links.push(i);toast('Insertada en '+SEC.find(x=>x[0]===sec)[1])},
+asel(){const t=(ED.rg&&ED.rg.toString()||'').trim();if(!t){toast('Selecciona primero un texto dentro de la prédica');return}const x=put({type:'anec',title:t.slice(0,60),body:t,rich:HM+RH(t),tipo:'Anécdota',fuente:'',tags:[],committee:'',date:TD(),links:[]});if(!ED.links.includes(x.id))ED.links.push(x.id);anr();toast('Guardada en el banco como '+x.id)},
+aadd(i){if(i==='att')ED.att.push({n:'',cg:'',st:'Presente'});else ED.ac.push({t:'',r:'',d:''});arefresh()},
+adel(i){const[l,k]=i.split(':');ED[l].splice(+k,1);arefresh()},
+aprev(){const com=$('#a-com').value,pv=db.i.filter(x=>x.type==='acta'&&x.committee===com&&x.id!==ED.it.id).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];if(!pv){toast('Este comité no tiene actas anteriores');return}ED.att=pv.att.map(a=>({...a,st:'Presente'}));if(!$('#a-preside').value)$('#a-preside').value=pv.preside||'';if(!$('#a-secre').value)$('#a-secre').value=pv.secre||'';arefresh()},
+asave(){const r=asave();if(r){$('#dlg').close();toast('Acta guardada')}},asavepdf(){const r=asave();if(r){$('#dlg').close();printActa(r.id)}},
+fmt(c,el){const r=ED.rt;if(!r||!r.isConnected){toast('Toca primero dentro de una sección para escribir');return}r.focus();const sel=getSelection();if(ED.rg){sel.removeAllRanges();sel.addRange(ED.rg)}const v=el.dataset.v;
+ if(c==='hiliteBlock'||c==='hiliteColor'||c==='foreColor'){if(c==='hiliteBlock'){let n=sel.anchorNode;while(n&&n!==r&&!(n.nodeType===1&&/^(P|H3|H4|LI|BLOCKQUOTE|DIV)$/.test(n.tagName)))n=n.parentNode;if(n&&n!==r){const g=document.createRange();g.selectNodeContents(n);sel.removeAllRanges();sel.addRange(g)}c='hiliteColor'}
+  document.execCommand('styleWithCSS',false,true);if(c==='hiliteColor'){if(!document.execCommand('hiliteColor',false,v))document.execCommand('backColor',false,v)}else document.execCommand('foreColor',false,v)}
+ else{document.execCommand('styleWithCSS',false,false);if(c==='formatBlock'){const cur=(document.queryCommandValue('formatBlock')||'').toLowerCase();document.execCommand(c,false,'<'+(cur===v?'p':v)+'>')}else if(c==='sec')document.execCommand('insertHTML',false,'<hr><h3>Título de la sección</h3><p><br></p>');else if(c==='clear'){document.execCommand('removeFormat');document.execCommand('formatBlock',false,'<p>')}else document.execCommand(c,false,v||null)}
+ ED.rg=sel.rangeCount?sel.getRangeAt(0).cloneRange():null;r.dispatchEvent(new Event('input',{bubbles:true}))},
+mic(i,el){dictar(i,el)},wa(i){wa(waText(get(i)))},cwa2(i){wa(quote(db.b.find(x=>x.id===i)))},
+cwa(i){const c=cm(i),t=TD(),a=db.i.filter(x=>x.committee===i&&x.type==='event'&&x.date>=t).sort(cmp).slice(0,10);if(!a.length){toast('No hay eventos próximos en este comité');return}wa(`*Agenda de ${c.name}*\n\n`+a.map(x=>`• ${fd(x.date)}${x.time?' '+x.time:''}: ${x.title}${x.place?' ('+x.place+')':''}`).join('\n'))},
+mes(){S.mes=!S.mes;render()},mprev(){S.cm--;if(S.cm<0){S.cm=11;S.cy--}render()},mnext(){S.cm++;if(S.cm>11){S.cm=0;S.cy++}render()},
+mtoday(){const n=new Date();S.cy=n.getFullYear();S.cm=n.getMonth();S.sel=TD();render()},dsel(i){S.sel=i;render()},newday(){edit('','event',{date:S.sel})},
+stpl(i){const t=TPL.concat(db.tp).find(x=>x.id===i);sedit('',t?{f:{...t.f},alabOn:t.alabOn!==false}:undefined)},
+dup(i){const x=get(i);sedit('',{title:'Copia de '+x.title,tema:x.tema,cita:x.cita,sede:x.sede,committee:x.committee,f:{...x.f},alabOn:x.alabOn,cites:[...(x.cites||[])],tags:[...(x.tags||[])],status:'Borrador',date:TD()})},
+tsave(i){const x=get(i);db.tp.push({id:'U-'+(db.s.tpl=(db.s.tpl||0)+1),n:x.title,f:{...x.f},alabOn:x.alabOn,u:Date.now()});save();toast('Plantilla guardada. Aparece al crear una prédica nueva.')},
+tpdel(i){db.tp=db.tp.filter(t=>t.id!==i);tomb('t:'+i);save();schoose()},
+pm(i){pmStart(i)},pmgo(i){PM.ix=Math.max(0,Math.min(PM.sl.length-1,+i));pmRender()},
+pmfs(i){PM.fs=Math.max(16,Math.min(72,PM.fs+ +i));db.cfg.pmfs=PM.fs;save();const sc=$('#pmb').scrollTop;pmRender();$('#pmb').scrollTop=sc},
+pmth(){PM.light=!PM.light;db.cfg.pmlight=PM.light;save();const sc=$('#pmb').scrollTop;pmRender();$('#pmb').scrollTop=sc},
+pmrun(){PM.run=!PM.run;clearInterval(PM.t);if(PM.run)PM.t=setInterval(()=>{PM.el++;PM.st[PM.ix]=(PM.st[PM.ix]||0)+1;pmT()},1000);const sc=$('#pmb').scrollTop;pmRender();$('#pmb').scrollTop=sc},
+pmx(){clearInterval(PM.t);PM.run=false;PM.on=false;PM.wl?.release?.();$('#pm')?.remove()},cite(i){dcite(i)},
+bsearch(i,el){bsearch(el.closest('.bb'))},
+bman(i,el){const bb=el.closest('.bb'),r=BR.get(bb),t=bb.querySelector('.bm').value.trim();if(!t)return;r.v=[{verse:'',text:t}];r.ref=label(r.bi,r.ch,r.v1?Array.from({length:(r.v2||r.v1)-r.v1+1},(_,k)=>r.v1+k):[]);bshow(bb)},
+bcopy(i,el){const c=bsel2(el.closest('.bb'));if(c)copy(quote(c))},
+bsave(i,el){const c=bsel2(el.closest('.bb'));if(!c)return;const id=saveCite(c);toast('Guardada en la biblioteca como '+id);if($('#bib'))$('#bib').innerHTML=citeList()},
+bins(i,el){const bb=el.closest('.bb'),c=bsel2(bb);if(!c)return;const sec=bb.querySelector('.bs').value,ta=$('#s-'+sec);ta.insertAdjacentHTML('beforeend','<blockquote>'+esc(quote(c))+'</blockquote><p><br></p>');const id=saveCite(c);if(!ED.cites.includes(id))ED.cites.push(id);updCites();toast('Insertada en '+SEC.find(x=>x[0]===sec)[1])},
+rmcite(i){ED.cites=ED.cites.filter(k=>k!==i);updCites()},
+ssave(){const r=ssave();if(r){$('#dlg').close();toast('Prédica guardada')}},
+ssavepdf(){const r=ssave();if(r){$('#dlg').close();printSermon(r.id)}},
+ccopy(i){const b=db.b.find(x=>x.id===i);copy(quote(b))},
+cdel(i){if(!confirm('¿Eliminar esta cita de la biblioteca?'))return;db.b=db.b.filter(b=>b.id!==i);tomb('b:'+i);db.i.forEach(x=>{if((x.cites||[]).includes(i)){x.cites=x.cites.filter(k=>k!==i);x.updated=Date.now()}});save();$('#dlg').close();render()}};
+document.addEventListener('click',e=>{const vs=e.target.closest('.vs');if(vs){vs.classList.toggle('on');return}const a=e.target.closest('[data-a]');if(!a)return;if(a.tagName==='A')e.preventDefault();if(a.dataset.a!=='fab'&&a.dataset.a!=='tgl')$('#fm').hidden=true;A[a.dataset.a]?.(a.dataset.id,a);if(a.dataset.a==='tgl')e.stopPropagation()});
+document.addEventListener('change',e=>{if(e.target.id==='at'){S.at=e.target.value;$('#al').innerHTML=anecList();return}if((e.target.id==='a-com'||e.target.id==='a-date')&&ED.it&&ED.it.type==='acta'&&!ED.it.id&&$('#a-num')){$('#a-num').value=nextNum($('#a-com').value,$('#a-date').value,'')}if(e.target.id==='pmmin'){PM.min=Math.max(1,+e.target.value||30);db.cfg.pmin=PM.min;save();pmT();return}if(e.target.classList.contains('bk')||e.target.classList.contains('bc'))return bsel(e.target);if(e.target.id==='fc'){S.com=e.target.value;render()}if(e.target.id==='imp'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.i||!d.c)throw 0;if(confirm('Esto reemplaza los datos actuales de este dispositivo. ¿Continuar?')){db=d;db.b=db.b||[];db.cfg=db.cfg||{};db.tp=db.tp||[];db.dl=db.dl||[];db.l=db.l||[];db.s=db.s||{};save();render();toast('Respaldo restaurado')}}catch(x){toast('Archivo no válido')}})}});
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d.l&&ED[d.l]?.[d.i]){ED[d.l][d.i][d.f]=e.target.value;return}const id=e.target.id;if(id==='q'){S.q=e.target.value.trim();render()}
+ if(id==='f-title'||id==='f-body')sugg();
+ if(id==='bl'){S.bl=e.target.value;$('#bib').innerHTML=citeList()}
+ if(id==='h-s')hwarn();if(id==='hq'){S.hq=e.target.value;$('#hl').innerHTML=histList()}if(id==='an-q')anr();if(id==='aq'){S.aq=e.target.value;$('#al').innerHTML=anecList()}
+ if(id==='f-ls'){const q=e.target.value.toLowerCase();$('#ls').innerHTML=q?db.i.filter(o=>o.id!==ED.it.id&&!ED.links.includes(o.id)&&(o.title+o.id).toLowerCase().includes(q)).slice(0,6).map(o=>`<div class="rl" data-a="addlink" data-id="${o.id}"><code>${o.id}</code> ${esc(o.title)}</div>`).join(''):''}});
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg'&&!ED.lock)e.target.close()});
+$('#dlg').addEventListener('cancel',e=>{if(ED.lock){e.preventDefault();A.close()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('br')){e.preventDefault();bsearch(e.target.closest('.bb'))}});
+$('#nav').innerHTML=TABS.map(t=>`<button data-a="tab" data-id="${t[0]}" data-tab="1">${t[1]}</button>`).join('');
+document.querySelectorAll('#nav button').forEach(b=>b.dataset.id=b.dataset.id);
+$('#fm').innerHTML=Object.entries(T).map(([k,v])=>`<button class="btn" data-a="new" data-id="${k}">${v[1]}</button>`).join('');
+render();
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script type="module">
+/* ====== CONFIGURACIÓN DE FIREBASE: reemplaza cada "PEGA_AQUI" con los datos de tu proyecto (ver LEEME.md) ====== */
+const FB_CONFIG={apiKey:"AIzaSyBoeLnVoG3JwUXsGOWLt2yhWjilLLBpEV4",authDomain:"cuaderno-comites.firebaseapp.com",projectId:"cuaderno-comites",storageBucket:"cuaderno-comites.firebasestorage.app",messagingSenderId:"805319230381",appId:"1:805319230381:web:05a1d3949502a49e285724"};
+/* ====== Fin de la configuración ====== */
+let CFG=FB_CONFIG;if(String(CFG.apiKey).startsWith('PEGA')){try{const sv=JSON.parse(localStorage.getItem('cc_fbcfg'));if(sv&&sv.apiKey)CFG=sv}catch(e){}}
+const ok=CFG.apiKey&&!String(CFG.apiKey).startsWith('PEGA')&&CFG.projectId&&!String(CFG.projectId).startsWith('PEGA');
+if(ok){CLOUD.configured=true;cstat('Sin sesión');
+ try{const B='https://www.gstatic.com/firebasejs/10.12.2/';
+  const [A,Au,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+  const app=A.initializeApp(CFG),auth=Au.getAuth(app),fs=F.getFirestore(app),prov=new Au.GoogleAuthProvider();
+  CLOUD.signIn=async()=>{try{await Au.signInWithPopup(auth,prov)}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')await Au.signInWithRedirect(auth,prov);else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')toast('No se pudo iniciar sesión: '+(e.code||e.message))}};
+  CLOUD.signOut=()=>Au.signOut(auth);
+  Au.getRedirectResult(auth).catch(()=>{});
+  Au.onAuthStateChanged(auth,u=>{if(!u){cloudUser(null,null);return}const col=F.collection(fs,'users',u.uid,'r');
+   cloudUser({uid:u.uid,email:u.email,name:u.displayName},{set:(k,rec)=>F.setDoc(F.doc(fs,'users',u.uid,'r',k),rec),onSnap:(cb,er)=>F.onSnapshot(col,s=>cb(s.docChanges().map(c=>({k:c.doc.id,rec:c.doc.data()}))),er)})});
+ }catch(e){cstat('Sin conexión: no se pudo cargar Firebase')}}
+</script>
+</body></html>
