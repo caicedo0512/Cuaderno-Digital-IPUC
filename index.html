@@ -507,14 +507,21 @@ const FB_CONFIG={apiKey:"AIzaSyBoeLnVoG3JwUXsGOWLt2yhWjilLLBpEV4",authDomain:"cu
 let CFG=FB_CONFIG;if(String(CFG.apiKey).startsWith('PEGA')){try{const sv=JSON.parse(localStorage.getItem('cc_fbcfg'));if(sv&&sv.apiKey)CFG=sv}catch(e){}}
 const ok=CFG.apiKey&&!String(CFG.apiKey).startsWith('PEGA')&&CFG.projectId&&!String(CFG.projectId).startsWith('PEGA');
 if(ok){CLOUD.configured=true;cstat('Sin sesión');
- try{const B='https://www.gstatic.com/firebasejs/10.12.2/';
+ let FB=null,P=null;
+ const load=async()=>{try{const B='https://www.gstatic.com/firebasejs/10.12.2/';
   const [A,Au,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
-  const app=A.initializeApp(CFG),auth=Au.getAuth(app),fs=F.getFirestore(app),prov=new Au.GoogleAuthProvider();
-  CLOUD.signIn=async()=>{try{await Au.signInWithPopup(auth,prov)}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')await Au.signInWithRedirect(auth,prov);else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')toast('No se pudo iniciar sesión: '+(e.code||e.message))}};
-  CLOUD.signOut=()=>Au.signOut(auth);
+  const app=A.initializeApp(CFG),auth=Au.getAuth(app),fs=F.getFirestore(app);
+  FB={Au,auth,prov:new Au.GoogleAuthProvider()};
   Au.getRedirectResult(auth).catch(()=>{});
   Au.onAuthStateChanged(auth,u=>{if(!u){cloudUser(null,null);return}const col=F.collection(fs,'users',u.uid,'r');
    cloudUser({uid:u.uid,email:u.email,name:u.displayName},{set:(k,rec)=>F.setDoc(F.doc(fs,'users',u.uid,'r',k),rec),onSnap:(cb,er)=>F.onSnapshot(col,s=>cb(s.docChanges().map(c=>({k:c.doc.id,rec:c.doc.data()}))),er)})});
- }catch(e){cstat('Sin conexión: no se pudo cargar Firebase')}}
+  return true}catch(e){return false}};
+ const init=()=>P||(P=load().then(o=>{if(!o)P=null;return o}));
+ CLOUD.signIn=async()=>{toast('Conectando con Firebase…');if(!(await init())){cstat('Sin conexión: no se pudo cargar Firebase');toast('No hay conexión con Firebase. Revisa tu internet e inténtalo de nuevo.');return}
+  try{await FB.Au.signInWithPopup(FB.auth,FB.prov)}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')await FB.Au.signInWithRedirect(FB.auth,FB.prov);else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')toast('No se pudo iniciar sesión: '+(e.code||e.message))}};
+ CLOUD.signOut=()=>FB&&FB.Au.signOut(FB.auth);
+ init().then(o=>{if(!o)cstat('Sin conexión: no se pudo cargar Firebase')});
+ addEventListener('online',()=>init());
+}
 </script>
 </body></html>
